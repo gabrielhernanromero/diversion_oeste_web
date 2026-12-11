@@ -1,3 +1,5 @@
+import { formatPrecio } from "@/lib/combo";
+
 // TODO por cliente: reemplazar por el número real de WhatsApp Business antes de lanzar (negocio nuevo, todavía sin número).
 const DEFAULT_WHATSAPP_NUMBER = "5491100000000";
 
@@ -7,6 +9,29 @@ function getWhatsAppNumber(): string {
 
 export function buildWhatsAppLink(message: string): string {
   return `https://wa.me/${getWhatsAppNumber()}?text=${encodeURIComponent(message)}`;
+}
+
+// Mensajes pre-armados para los botones de WhatsApp. Terminan pidiendo fecha y zona (los dos
+// datos que el negocio necesita para confirmar disponibilidad y traslado) para que el cliente
+// los complete en el mismo chat, sin pasar por un formulario antes.
+const PEDIDO_DE_DATOS = "\n\nFecha del evento: \nZona / localidad: ";
+
+export function generalWhatsAppMessage(): string {
+  return `¡Hola! Quiero consultar por el alquiler de juegos para mi evento.${PEDIDO_DE_DATOS}`;
+}
+
+export function gameWhatsAppMessage(game: { name: string; precio: number }): string {
+  return `¡Hola! Quiero consultar disponibilidad de ${game.name} ($${formatPrecio(game.precio)} por 6 hs).${PEDIDO_DE_DATOS}`;
+}
+
+export function comboWhatsAppMessage(gameNames: string[], precioFinal: number, descuento: number): string {
+  const lista = gameNames.map((name) => `• ${name}`).join("\n");
+  const precio = `$${formatPrecio(precioFinal)} por 6 hs${descuento > 0 ? ` (con ${descuento}% de descuento)` : ""}`;
+  return `¡Hola! Armé este combo en la web:\n${lista}\nPrecio: ${precio}.${PEDIDO_DE_DATOS}`;
+}
+
+export function coverageWhatsAppMessage(): string {
+  return "¡Hola! Quiero saber si llegan a mi zona.\n\nLocalidad: \nFecha del evento: ";
 }
 
 export type ContactWhatsAppData = {

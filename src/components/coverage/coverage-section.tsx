@@ -1,5 +1,6 @@
 import { cn } from "@/lib/utils";
-import { WhatsAppFormDialog } from "@/components/contact/whatsapp-form-dialog";
+import { WhatsAppLink } from "@/components/whatsapp/whatsapp-link";
+import { buildWhatsAppLink, coverageWhatsAppMessage } from "@/lib/whatsapp";
 import { CoverageMarquee, LOCALITIES } from "./coverage-marquee";
 
 type CoverageSectionProps = {
@@ -22,13 +23,13 @@ export function CoverageSection({ layout = "wide", className }: CoverageSectionP
           Gran Buenos Aires. Armamos y desarmamos con vehículo propio — el costo del traslado se cotiza según la
           distancia real a tu evento.
         </p>
-        <WhatsAppFormDialog
-          trigger={
-            <button type="button" className="font-bold text-primary-deep hover:underline">
-              Consultá si llegamos a tu zona →
-            </button>
-          }
-        />
+        <WhatsAppLink
+          href={buildWhatsAppLink(coverageWhatsAppMessage())}
+          location="coverage"
+          className="font-bold text-primary-deep hover:underline"
+        >
+          Consultá si llegamos a tu zona →
+        </WhatsAppLink>
       </div>
       <div className="min-w-0">
         <ul className="sr-only">

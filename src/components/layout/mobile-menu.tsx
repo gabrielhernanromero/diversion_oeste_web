@@ -37,7 +37,7 @@ export function MobileMenu({ open, onOpenChange, links, isActive }: MobileMenuPr
           ))}
         </nav>
         <div className="p-8">
-          <WhatsAppCtaButton className="w-full justify-center">Escribinos por WhatsApp</WhatsAppCtaButton>
+          <WhatsAppCtaButton location="mobile_menu" className="w-full justify-center">Escribinos por WhatsApp</WhatsAppCtaButton>
         </div>
       </DialogContent>
     </Dialog>

@@ -77,7 +77,7 @@ export function Navbar() {
                 {link.label}
               </Link>
             ))}
-            <WhatsAppCtaButton className="rounded-xl px-5 py-2 text-sm">WhatsApp</WhatsAppCtaButton>
+            <WhatsAppCtaButton location="navbar" className="rounded-xl px-5 py-2 text-sm">WhatsApp</WhatsAppCtaButton>
           </nav>
 
           <button

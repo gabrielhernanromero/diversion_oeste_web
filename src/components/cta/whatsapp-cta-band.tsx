@@ -13,7 +13,7 @@ export function WhatsAppCtaBand({ heading, subtext, buttonLabel = "Escribinos po
         {heading}
       </h2>
       {subtext && <p className="mx-auto mb-7 max-w-xl text-lg text-foreground/80">{subtext}</p>}
-      <WhatsAppCtaButton variant="default" className="bg-foreground text-background hover:bg-foreground/90">
+      <WhatsAppCtaButton location="cta_band" variant="default" className="bg-foreground text-background hover:bg-foreground/90">
         {buttonLabel}
       </WhatsAppCtaButton>
     </section>

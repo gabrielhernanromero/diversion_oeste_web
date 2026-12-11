@@ -11,6 +11,7 @@ import { FaqAccordion } from "@/components/faq/faq-accordion";
 import { GamesGrid } from "@/components/games/games-grid";
 import { gameJsonLd } from "@/lib/seo";
 import { formatPrecio } from "@/lib/combo";
+import { gameWhatsAppMessage } from "@/lib/whatsapp";
 
 export const dynamicParams = false;
 
@@ -95,7 +96,14 @@ export default async function GameDetailPage({
               <span className="rounded-full bg-brand-yellow px-4.5 py-2 text-sm font-bold text-foreground">
                 ${formatPrecio(game.precio)} / 6 hs
               </span>
-              <WhatsAppCtaButton defaultGames={[game.name]}>Consultar disponibilidad</WhatsAppCtaButton>
+              <WhatsAppCtaButton
+                location="game_page"
+                message={gameWhatsAppMessage(game)}
+                games={[game.name]}
+                value={game.precio}
+              >
+                Consultar disponibilidad
+              </WhatsAppCtaButton>
             </div>
             <p className="mt-3 text-xs text-muted-foreground">
               Precio de referencia por 6 horas de alquiler. ¿Necesitás extender el horario? Lo coordinamos por

@@ -1,7 +1,7 @@
 "use client";
 
-import { useEffect, useState } from "react";
-import { Button } from "@/components/ui/button";
+import { useEffect, useRef, useState } from "react";
+import { useBottomUiHeight } from "@/lib/bottom-ui";
 
 const STORAGE_KEY = "cookie-consent";
 
@@ -15,12 +15,18 @@ function setConsent(value: "accepted" | "rejected") {
   window.dispatchEvent(new Event("cookie-consent-updated"));
 }
 
+const buttonBase =
+  "h-9 rounded-xl px-3.5 text-sm font-bold transition-colors focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-ring";
+
 /**
- * Banner básico de consentimiento de cookies. GA4 (google-analytics.tsx) no
- * carga hasta que el usuario acepta. Ajustar el texto legal por cliente.
+ * Banner de consentimiento de cookies, compacto para no tapar la página ni el botón de WhatsApp
+ * (que se corre hacia arriba mientras el banner está visible). GA4 (google-analytics.tsx) no
+ * carga hasta que el usuario acepta. "Aceptar" y "Rechazar" tienen el mismo tamaño a propósito.
  */
 export function CookieConsent() {
   const [visible, setVisible] = useState(false);
+  const ref = useRef<HTMLDivElement>(null);
+  useBottomUiHeight("cookie-consent", ref, visible);
 
   useEffect(() => {
     // localStorage no existe en el render de servidor: se resuelve recién montado,
@@ -31,35 +37,39 @@ export function CookieConsent() {
 
   if (!visible) return null;
 
+  function choose(value: "accepted" | "rejected") {
+    setConsent(value);
+    setVisible(false);
+  }
+
   return (
-    <div className="fixed inset-x-0 bottom-0 z-50 flex flex-col gap-3 border-t bg-background p-4 shadow-lg sm:flex-row sm:items-center sm:justify-between">
-      <p className="text-sm text-muted-foreground">
-        Usamos cookies para analizar el uso del sitio (Google Analytics). Podés aceptar o rechazar.{" "}
-        <a href="/politica-de-privacidad" className="underline">
-          Más información sobre privacidad
+    <div
+      ref={ref}
+      role="region"
+      aria-label="Aviso de cookies"
+      className="fixed inset-x-3 bottom-3 z-50 flex items-center gap-3 rounded-2xl border border-foreground/10 bg-background p-3 pl-4 shadow-xl shadow-foreground/15 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-md"
+    >
+      <p className="text-[13px] leading-snug text-foreground/80">
+        Usamos cookies de Google Analytics para medir visitas.{" "}
+        <a href="/politica-de-privacidad" className="font-semibold text-foreground underline underline-offset-2">
+          Más info
         </a>
-        .
       </p>
-      <div className="flex shrink-0 gap-2">
-        <Button
-          variant="outline"
-          size="sm"
-          onClick={() => {
-            setConsent("rejected");
-            setVisible(false);
-          }}
+      <div className="flex shrink-0 gap-1.5">
+        <button
+          type="button"
+          onClick={() => choose("rejected")}
+          className={`${buttonBase} border border-foreground/15 bg-background text-foreground hover:bg-muted`}
         >
           Rechazar
-        </Button>
-        <Button
-          size="sm"
-          onClick={() => {
-            setConsent("accepted");
-            setVisible(false);
-          }}
+        </button>
+        <button
+          type="button"
+          onClick={() => choose("accepted")}
+          className={`${buttonBase} bg-foreground text-background hover:bg-foreground/90`}
         >
           Aceptar
-        </Button>
+        </button>
       </div>
     </div>
   );

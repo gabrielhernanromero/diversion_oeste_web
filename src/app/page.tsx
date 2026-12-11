@@ -37,7 +37,7 @@ export default function Home() {
             disponibilidad y precio por WhatsApp.
           </p>
           <div className="flex flex-wrap justify-center gap-3.5">
-            <WhatsAppCtaButton>Consultar por WhatsApp</WhatsAppCtaButton>
+            <WhatsAppCtaButton location="hero">Consultar por WhatsApp</WhatsAppCtaButton>
             <Link
               href="/juegos"
               className="rounded-2xl bg-white px-6 py-3 text-base font-bold text-foreground transition-transform hover:scale-[1.03] active:scale-95"

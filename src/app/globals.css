@@ -135,15 +135,26 @@
   }
 }
 
-@keyframes wa-pulse {
-  0%,
-  100% {
-    transform: scale(1);
-    box-shadow: 0 6px 20px rgba(34, 184, 176, 0.4);
+/* Botón flotante de WhatsApp: se corre hacia arriba lo que mida lo que esté fijo abajo
+   (banner de cookies, barra del combo), que publican su alto en --bottom-ui-h. */
+.wa-float {
+  bottom: calc(1rem + var(--bottom-ui-h, 0px));
+}
+@media (min-width: 40rem) {
+  .wa-float {
+    bottom: calc(1.25rem + var(--bottom-ui-h, 0px));
   }
-  50% {
-    transform: scale(1.045);
-    box-shadow: 0 6px 24px rgba(34, 184, 176, 0.55);
+}
+
+/* Anillo que se expande detrás del botón: solo transform y opacity, sin repintar. */
+@keyframes wa-ring {
+  0% {
+    transform: scale(1);
+    opacity: 0.55;
+  }
+  100% {
+    transform: scale(1.6);
+    opacity: 0;
   }
 }
 
@@ -153,5 +164,12 @@
   }
   to {
     transform: translateX(-50%);
+  }
+}
+/* En el armador de combos, con juegos elegidos, la barra fija ya ofrece el WhatsApp del combo:
+   el flotante genérico se esconde en celular para no duplicar el botón. */
+@media (max-width: 63.99rem) {
+  html[data-combo-bar] .wa-float {
+    display: none;
   }
 }

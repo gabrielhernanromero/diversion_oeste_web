@@ -6,6 +6,7 @@ import { GameThumb } from "./game-thumb";
 import { WhatsAppCtaButton } from "@/components/whatsapp/whatsapp-cta-button";
 import type { Game } from "@/lib/games";
 import { formatPrecio } from "@/lib/combo";
+import { gameWhatsAppMessage } from "@/lib/whatsapp";
 
 type GameCardProps = {
   game: Game;
@@ -42,7 +43,10 @@ export function GameCard({ game, index, variant = "preview" }: GameCardProps) {
           <span className="mt-1 text-sm font-bold text-primary-deep">Consultar disponibilidad →</span>
         ) : (
           <WhatsAppCtaButton
-            defaultGames={[game.name]}
+            location="game_card"
+            message={gameWhatsAppMessage(game)}
+            games={[game.name]}
+            value={game.precio}
             className="relative z-20 mt-1 w-full justify-center gap-1.5 rounded-xl px-4 py-3 text-sm"
           >
             Consultar disponibilidad
