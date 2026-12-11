@@ -7,6 +7,7 @@ const FOOTER_LINKS = [
   { href: "/juegos", label: "Catálogo" },
   { href: "/armar-combo", label: "Armá tu combo" },
   { href: "/juegos-para-eventos", label: "Juegos según tu evento" },
+  { href: "/zona-de-cobertura", label: "Zona de cobertura" },
   { href: "/preguntas-frecuentes", label: "Preguntas frecuentes" },
   { href: "/contacto", label: "Contacto" },
 ];

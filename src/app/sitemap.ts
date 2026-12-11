@@ -1,8 +1,17 @@
 import type { MetadataRoute } from "next";
 import { games } from "@/lib/games";
+import { getPublishedLocalidades } from "@/lib/localidades";
 import { SITE_URL } from "@/lib/seo";
 
-const STATIC_ROUTES = ["", "/juegos", "/armar-combo", "/juegos-para-eventos", "/preguntas-frecuentes", "/contacto"];
+const STATIC_ROUTES = [
+  "",
+  "/juegos",
+  "/armar-combo",
+  "/juegos-para-eventos",
+  "/zona-de-cobertura",
+  "/preguntas-frecuentes",
+  "/contacto",
+];
 
 export default function sitemap(): MetadataRoute.Sitemap {
   const staticEntries: MetadataRoute.Sitemap = STATIC_ROUTES.map((path) => ({
@@ -20,5 +29,12 @@ export default function sitemap(): MetadataRoute.Sitemap {
     images: [`${SITE_URL}${game.image}`],
   }));
 
-  return [...staticEntries, ...gameEntries];
+  const localidadEntries: MetadataRoute.Sitemap = getPublishedLocalidades().map((localidad) => ({
+    url: `${SITE_URL}/zona-de-cobertura/${localidad.slug}`,
+    lastModified: new Date(),
+    changeFrequency: "monthly",
+    priority: 0.6,
+  }));
+
+  return [...staticEntries, ...gameEntries, ...localidadEntries];
 }

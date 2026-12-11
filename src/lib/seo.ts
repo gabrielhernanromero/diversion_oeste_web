@@ -1,6 +1,7 @@
 import { games, type Game } from "@/lib/games";
 import { faqs } from "@/lib/faqs";
-import { LOCALITIES } from "@/lib/coverage";
+import { formatPrecio } from "@/lib/combo";
+import { COVERAGE_GROUPS, LOCALITIES } from "@/lib/coverage";
 
 // Fallback al dominio real (no a localhost): si la variable falta en Vercel, las canónicas,
 // el sitemap y el JSON-LD siguen apuntando a producción en vez de romper el SEO en silencio.
@@ -43,6 +44,8 @@ export function organizationJsonLd() {
         description: BUSINESS.summary,
         ...(phone && { telephone: phone }),
         sameAs: [BUSINESS.instagram],
+        priceRange: `$${formatPrecio(Math.min(...games.map((g) => g.precio)))} a $${formatPrecio(Math.max(...games.map((g) => g.precio)))} por juego (6 horas)`,
+        currenciesAccepted: "ARS",
         address: {
           "@type": "PostalAddress",
           addressRegion: "Provincia de Buenos Aires",
@@ -67,7 +70,7 @@ export function organizationJsonLd() {
           "@type": "OfferCatalog",
           name: "Juegos en alquiler",
           itemListElement: games.map((game) => ({
-            "@type": "Offer",
+            ...gameOffer(game),
             itemOffered: { "@id": absoluteUrl(`/juegos/${game.slug}#service`) },
           })),
         },
@@ -98,6 +101,7 @@ export function gameJsonLd(game: Game) {
         url: absoluteUrl(`/juegos/${game.slug}`),
         provider: { "@id": absoluteUrl("/#business") },
         areaServed: BUSINESS.region,
+        offers: gameOffer(game),
       },
       {
         "@type": "BreadcrumbList",
@@ -134,5 +138,52 @@ export function faqJsonLd() {
       name: faq.question,
       acceptedAnswer: { "@type": "Answer", text: faq.answer },
     })),
+  };
+}
+
+/** Precio de un juego como oferta: monto en pesos por bloque de 6 horas. */
+function gameOffer(game: Game) {
+  return {
+    "@type": "Offer",
+    price: game.precio,
+    priceCurrency: "ARS",
+    priceSpecification: {
+      "@type": "UnitPriceSpecification",
+      price: game.precio,
+      priceCurrency: "ARS",
+      referenceQuantity: { "@type": "QuantitativeValue", value: 6, unitCode: "HUR", unitText: "horas" },
+    },
+    url: absoluteUrl(`/juegos/${game.slug}`),
+  };
+}
+
+export function coverageJsonLd() {
+  return {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Service",
+        "@id": absoluteUrl("/zona-de-cobertura#service"),
+        name: "Alquiler de juegos para eventos en Zona Oeste",
+        serviceType: "Alquiler de juegos para fiestas y eventos",
+        provider: { "@id": absoluteUrl("/#business") },
+        areaServed: [
+          ...COVERAGE_GROUPS.map((group) => ({
+            "@type": "AdministrativeArea",
+            name: `Partido de ${group.partido}`,
+            containsPlace: group.localities.map((name) => ({ "@type": "City", name })),
+          })),
+          { "@type": "City", name: "Ciudad Autónoma de Buenos Aires" },
+          { "@type": "AdministrativeArea", name: "Gran Buenos Aires" },
+        ],
+      },
+      {
+        "@type": "BreadcrumbList",
+        itemListElement: [
+          { "@type": "ListItem", position: 1, name: "Inicio", item: absoluteUrl("/") },
+          { "@type": "ListItem", position: 2, name: "Zona de cobertura", item: absoluteUrl("/zona-de-cobertura") },
+        ],
+      },
+    ],
   };
 }
