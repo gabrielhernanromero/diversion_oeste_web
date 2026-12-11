@@ -20,7 +20,7 @@ export default function CatalogoPage() {
         title="Nuestros juegos"
         subtitle="Seis opciones para animar cualquier evento, con o sin lluvia. Precios de referencia por 6 horas de alquiler."
       />
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-12">
+      <section className="mx-auto max-w-6xl px-4 pt-20 pb-14 sm:px-6 lg:px-12">
         <GamesCatalog />
       </section>
       <WhatsAppCtaBand heading="¿No sabés cuál elegir?" buttonLabel="Consultanos por WhatsApp, te ayudamos a decidir" />

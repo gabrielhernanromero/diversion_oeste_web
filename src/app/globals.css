@@ -183,6 +183,12 @@
   }
 }
 
+/* Filtro del catálogo (catalog-filter.tsx): las tarjetas vienen del servidor y se ocultan acá. */
+[data-filter="Interior"] [data-category="Exterior"],
+[data-filter="Exterior"] [data-category="Interior"] {
+  display: none;
+}
+
 /* Ticket de kermés: muescas semicirculares en los costados, recortadas con máscara. */
 .ticket {
   border-radius: 6px;

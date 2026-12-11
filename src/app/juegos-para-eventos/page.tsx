@@ -22,7 +22,7 @@ export default function JuegosParaEventosPage() {
         subtitle="Una guía rápida para elegir los juegos que mejor funcionan en cada tipo de fiesta."
       />
 
-      <nav aria-label="Tipos de evento" className="mx-auto max-w-6xl px-4 pt-12 sm:px-6 lg:px-12">
+      <nav aria-label="Tipos de evento" className="mx-auto max-w-6xl px-4 pt-20 sm:px-6 lg:px-12">
         <ul className="flex flex-wrap justify-center gap-2.5">
           {EVENTS.map((event) => (
             <li key={event}>

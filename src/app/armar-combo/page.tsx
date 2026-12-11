@@ -17,7 +17,7 @@ export default function ArmarComboPage() {
         title="Armá tu combo"
         subtitle="Elegí los juegos que quieras y mirá el precio con descuento, en vivo."
       />
-      <section className="mx-auto max-w-6xl px-4 py-14 sm:px-6 lg:px-12">
+      <section className="mx-auto max-w-6xl px-4 pt-20 pb-14 sm:px-6 lg:px-12">
         <ComboBuilder games={games} />
       </section>
     </main>

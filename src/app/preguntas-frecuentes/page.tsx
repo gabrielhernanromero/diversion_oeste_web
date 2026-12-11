@@ -18,7 +18,7 @@ export default function PreguntasFrecuentesPage() {
     <main className="flex-1">
       <JsonLd data={faqJsonLd()} />
       <PageHeroBand containerClassName="max-w-3xl lg:px-6" title="Preguntas frecuentes" subtitle="Todo lo que necesitás saber antes de reservar tu juego." />
-      <section className="mx-auto max-w-3xl px-4 py-14 sm:px-6">
+      <section className="mx-auto max-w-3xl px-4 pt-20 pb-14 sm:px-6">
         <FaqAccordion faqs={faqs} />
       </section>
       <WhatsAppCtaBand heading="¿Todavía tenés dudas?" buttonLabel="Consultanos por WhatsApp" />
