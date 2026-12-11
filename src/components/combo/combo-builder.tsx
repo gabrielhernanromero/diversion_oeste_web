@@ -145,7 +145,7 @@ export function ComboBuilder({ games }: ComboBuilderProps) {
         {cantidad > 0 && <div aria-hidden="true" className="h-24 lg:hidden" />}
       </div>
 
-      <div className="hidden rounded-3xl bg-foreground p-6 text-background lg:sticky lg:top-28 lg:block">
+      <div className="hidden rounded-3xl bg-foreground p-6 [--focus-ring:var(--color-brand-yellow)] text-background lg:sticky lg:top-28 lg:block">
         {cantidad === 0 ? (
           <div className="flex flex-col gap-2">
             <p className="text-base font-medium text-background/85">Elegí al menos un juego para ver tu precio.</p>
@@ -195,7 +195,7 @@ export function ComboBuilder({ games }: ComboBuilderProps) {
       {cantidad > 0 && (
         <div
           ref={barRef}
-          className="fixed inset-x-0 bottom-0 z-40 border-t border-background/10 bg-foreground px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-background shadow-[0_-8px_24px_rgba(27,42,65,0.25)] lg:hidden"
+          className="fixed inset-x-0 bottom-0 z-40 border-t border-background/10 bg-foreground [--focus-ring:var(--color-brand-yellow)] px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] text-background shadow-[0_-8px_24px_rgba(27,42,65,0.25)] lg:hidden"
         >
           <div className="mx-auto flex max-w-xl items-center justify-between gap-3">
             <div className="min-w-0">
