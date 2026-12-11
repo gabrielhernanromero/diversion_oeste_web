@@ -1,7 +1,7 @@
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import type { Metadata } from "next";
-import { Check, Ruler } from "lucide-react";
+import { ArrowLeft, Check, Ruler } from "lucide-react";
 import { EVENT_TYPES, games, getGameBySlug } from "@/lib/games";
 import { getFaqsForGame } from "@/lib/faqs";
 import { GameThumb } from "@/components/games/game-thumb";
@@ -67,7 +67,8 @@ export default async function GameDetailPage({
           href="/juegos"
           className="mb-7 inline-flex items-center gap-1.5 text-sm font-bold text-foreground hover:text-primary-deep"
         >
-          ← Volver al catálogo
+          <ArrowLeft className="size-4" aria-hidden="true" />
+          Volver al catálogo
         </Link>
         <div className="grid gap-7">
           <div className="mx-auto w-full max-w-lg overflow-hidden rounded-3xl">
@@ -80,7 +81,7 @@ export default async function GameDetailPage({
             />
           </div>
           <div>
-            <span className="mb-3 inline-block rounded-full bg-secondary/10 px-3 py-1.5 text-xs font-bold tracking-wide text-secondary-deep uppercase">
+            <span className="mb-3 inline-block rounded-full bg-secondary/10 px-3 py-1.5 text-xs font-bold text-secondary-deep">
               {game.category}
             </span>
             <h1 className="mb-3.5 font-heading text-3xl font-extrabold sm:text-4xl lg:text-[42px]">
@@ -124,9 +125,20 @@ export default async function GameDetailPage({
                 </li>
               ))}
             </ul>
-            <Link href="/juegos-para-eventos" className="mt-4 inline-block text-sm font-bold text-primary-deep hover:underline">
-              Ver qué juegos elegir según tu evento →
-            </Link>
+            <div className="mt-4 flex flex-wrap gap-x-5 gap-y-2 text-sm font-bold">
+              <Link
+                href="/juegos-para-eventos"
+                className="text-primary-deep underline decoration-primary-deep/30 decoration-2 underline-offset-4 hover:decoration-primary-deep"
+              >
+                Qué juegos elegir según tu evento
+              </Link>
+              <Link
+                href="/zona-de-cobertura"
+                className="text-foreground underline decoration-foreground/30 decoration-2 underline-offset-4 hover:decoration-foreground"
+              >
+                Zonas donde llegamos
+              </Link>
+            </div>
           </section>
           <section aria-labelledby="included-heading" className="rounded-3xl border border-foreground/[0.06] bg-card p-6">
             <h2 id="included-heading" className="mb-3 font-heading text-xl font-bold">
@@ -157,8 +169,11 @@ export default async function GameDetailPage({
         </h2>
         <GamesGrid games={otherGames} variant="preview" />
         <p className="mt-6 text-center">
-          <Link href="/armar-combo" className="font-bold text-primary-deep hover:underline">
-            Armá tu combo y ahorrá hasta 30% →
+          <Link
+            href="/armar-combo"
+            className="font-bold text-primary-deep underline decoration-primary-deep/30 decoration-2 underline-offset-4 hover:decoration-primary-deep"
+          >
+            Armá tu combo y ahorrá hasta 30%
           </Link>
         </p>
       </section>

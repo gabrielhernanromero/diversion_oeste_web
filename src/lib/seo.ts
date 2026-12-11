@@ -1,6 +1,6 @@
 import { games, type Game } from "@/lib/games";
 import { faqs } from "@/lib/faqs";
-import { LOCALITIES } from "@/components/coverage/coverage-marquee";
+import { LOCALITIES } from "@/lib/coverage";
 
 // Fallback al dominio real (no a localhost): si la variable falta en Vercel, las canónicas,
 // el sitemap y el JSON-LD siguen apuntando a producción en vez de romper el SEO en silencio.
@@ -39,7 +39,7 @@ export function organizationJsonLd() {
         alternateName: ["Diversion Oeste", "diversionoeste.com"],
         url: absoluteUrl("/"),
         logo: absoluteUrl("/logo-icon.svg"),
-        image: absoluteUrl("/hero-fiesta.jpg"),
+        image: absoluteUrl("/ambientes/inflable.jpg"),
         description: BUSINESS.summary,
         ...(phone && { telephone: phone }),
         sameAs: [BUSINESS.instagram],

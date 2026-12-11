@@ -21,7 +21,7 @@ export function FaqAccordion({ faqs, group = "faq" }: FaqAccordionProps) {
           name={group}
           className="group overflow-hidden rounded-2xl border border-foreground/[0.06] bg-background px-5 open:bg-secondary/10"
         >
-          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-4.5 font-heading text-base font-bold outline-none focus-visible:ring-3 focus-visible:ring-ring/50 [&::-webkit-details-marker]:hidden">
+          <summary className="flex cursor-pointer list-none items-center justify-between gap-4 rounded-md py-4.5 font-heading text-base font-bold [&::-webkit-details-marker]:hidden">
             {faq.question}
             <ChevronDownIcon
               aria-hidden="true"

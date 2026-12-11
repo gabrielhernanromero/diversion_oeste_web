@@ -64,7 +64,7 @@ export default function JuegosParaEventosPage() {
           href="/armar-combo"
           className="inline-block rounded-2xl bg-primary px-6 py-3 font-bold text-primary-foreground transition-transform hover:scale-[1.03]"
         >
-          Armá tu combo →
+          Armá tu combo
         </Link>
       </section>
 

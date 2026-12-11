@@ -31,7 +31,7 @@ export function GameThumb({
     // notarse contra un color distinto. object-contain evita recortar mal el producto,
     // ya que las 6 fotos tienen relaciones de aspecto muy distintas entre sí.
     return (
-      <div className={cn("relative aspect-[4/3] bg-card p-6", className)}>
+      <div className={cn("relative aspect-[4/3] bg-card p-3 sm:p-6", className)}>
         <Image
           src={image}
           alt={name}
@@ -39,7 +39,7 @@ export function GameThumb({
           sizes={sizes}
           preload={preload}
           fetchPriority={preload ? "high" : undefined}
-          className="object-contain drop-shadow-[0_10px_18px_rgba(27,42,65,0.15)]"
+          className="object-contain"
         />
       </div>
     );
@@ -53,7 +53,7 @@ export function GameThumb({
         className
       )}
     >
-      <span className="font-heading text-lg font-bold text-white drop-shadow-[0_1px_4px_rgba(0,0,0,0.25)] sm:text-xl">
+      <span className="font-heading text-lg font-bold text-foreground sm:text-xl">
         {name}
       </span>
     </div>

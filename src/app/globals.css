@@ -66,7 +66,8 @@
   --secondary: #22b8b0;
   --secondary-foreground: #1b2a41;
   --muted: #f7f3ee;
-  --muted-foreground: oklch(0.556 0 0);
+  /* Gris azulado (tono del texto principal): 5.6:1 sobre el crema y 6.1:1 sobre blanco. */
+  --muted-foreground: #586274;
   --accent: oklch(0.97 0 0);
   --accent-foreground: oklch(0.205 0 0);
   --destructive: oklch(0.577 0.245 27.325);
@@ -133,6 +134,16 @@
   html {
     @apply font-sans;
   }
+  /* Foco visible igual en todo el sitio: azul marino sobre fondos claros y amarillo dentro de
+     las secciones oscuras (que definen --focus-ring). */
+  :focus-visible {
+    outline: 3px solid var(--focus-ring, var(--foreground));
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: var(--secondary);
+    color: var(--foreground);
+  }
 }
 
 /* Botón flotante de WhatsApp: se corre hacia arriba lo que mida lo que esté fijo abajo
@@ -158,13 +169,26 @@
   }
 }
 
-@keyframes marquee-scroll {
+/* Entrada de las polaroids del hero: arrancan visibles (sin opacity 0, no demoran el LCP) y
+   se acomodan a su inclinación final. Es el único movimiento automático del sitio. */
+@keyframes polaroid-in {
   from {
-    transform: translateX(0);
+    translate: 0 -18px;
+    rotate: 0deg;
   }
-  to {
-    transform: translateX(-50%);
+}
+@media (prefers-reduced-motion: no-preference) {
+  .polaroid-in {
+    animation: polaroid-in 0.8s cubic-bezier(0.16, 1, 0.3, 1) both;
   }
+}
+
+/* Ticket de kermés: muescas semicirculares en los costados, recortadas con máscara. */
+.ticket {
+  border-radius: 6px;
+  mask:
+    radial-gradient(circle at 0 50%, transparent 7px, #000 7.5px) left / 51% 100% no-repeat,
+    radial-gradient(circle at 100% 50%, transparent 7px, #000 7.5px) right / 51% 100% no-repeat;
 }
 /* En el armador de combos, con juegos elegidos, la barra fija ya ofrece el WhatsApp del combo:
    el flotante genérico se esconde en celular para no duplicar el botón. */

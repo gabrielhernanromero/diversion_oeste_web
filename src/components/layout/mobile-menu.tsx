@@ -18,7 +18,7 @@ export function MobileMenu({ open, onOpenChange, links, isActive }: MobileMenuPr
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent
-        className="inset-0 flex h-full max-w-none translate-x-0 translate-y-0 flex-col justify-between rounded-none bg-foreground p-0 text-background ring-0 sm:max-w-none [&_[data-slot=dialog-close]]:text-background [&_[data-slot=dialog-close]:hover]:bg-background/10"
+        className="inset-0 flex h-full max-w-none translate-x-0 translate-y-0 flex-col justify-between rounded-none bg-foreground p-0 [--focus-ring:var(--color-brand-yellow)] text-background ring-0 sm:max-w-none [&_[data-slot=dialog-close]]:text-background [&_[data-slot=dialog-close]:hover]:bg-background/10"
       >
         <DialogTitle className="sr-only">Menú de navegación</DialogTitle>
         <nav className="flex flex-1 flex-col gap-1 px-8 pt-20">

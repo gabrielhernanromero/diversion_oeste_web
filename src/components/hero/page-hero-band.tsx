@@ -1,17 +1,26 @@
+import { Bunting } from "@/components/decor/bunting";
+import { cn } from "@/lib/utils";
+
 type PageHeroBandProps = {
   title: string;
   subtitle: string;
+  /** Ancho del contenedor: conviene que coincida con el del contenido de la página. */
+  containerClassName?: string;
 };
 
-export function PageHeroBand({ title, subtitle }: PageHeroBandProps) {
+/** Encabezado de páginas internas: la misma banda amarilla con banderines que el hero del Home. */
+export function PageHeroBand({ title, subtitle, containerClassName }: PageHeroBandProps) {
   return (
-    <section className="bg-gradient-to-br from-brand-yellow via-primary to-foreground px-4 pt-32 pb-16 text-center sm:px-6 sm:pt-36 sm:pb-20">
-      <h1 className="mx-auto mb-3.5 max-w-2xl font-heading text-4xl leading-[1.05] font-extrabold text-white drop-shadow-[0_2px_12px_rgba(0,0,0,0.4)] sm:text-5xl">
-        {title}
-      </h1>
-      <p className="mx-auto max-w-lg text-lg text-white drop-shadow-[0_2px_10px_rgba(0,0,0,0.5)] sm:text-xl">
-        {subtitle}
-      </p>
-    </section>
+    <>
+      <section className="bg-brand-yellow pt-30 pb-12 sm:pt-36 sm:pb-16">
+        <div className={cn("mx-auto max-w-6xl px-4 sm:px-6 lg:px-12", containerClassName)}>
+          <h1 className="max-w-3xl font-heading text-4xl leading-[1.05] font-extrabold tracking-[-0.02em] text-balance text-foreground sm:text-5xl">
+            {title}
+          </h1>
+          <p className="mt-3.5 max-w-xl text-lg text-foreground/85 sm:text-xl">{subtitle}</p>
+        </div>
+      </section>
+      <Bunting />
+    </>
   );
 }

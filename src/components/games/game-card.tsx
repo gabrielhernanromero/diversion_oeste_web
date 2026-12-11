@@ -2,6 +2,7 @@ import Link from "next/link";
 import { Sun } from "lucide-react";
 import { Card } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
+import { cn } from "@/lib/utils";
 import { GameThumb } from "./game-thumb";
 import { WhatsAppCtaButton } from "@/components/whatsapp/whatsapp-cta-button";
 import type { Game } from "@/lib/games";
@@ -22,25 +23,29 @@ export function GameCard({ game, index, variant = "preview" }: GameCardProps) {
           para bloquear la navegación al abrir el popup). */}
       <Link href={`/juegos/${game.slug}`} className="absolute inset-0 z-10" aria-label={`Ver ${game.name}`} />
       <GameThumb name={game.name} image={game.image} index={index} />
-      <div className="flex flex-1 flex-col gap-2 p-5">
-        <div className="flex min-h-14 items-center justify-between gap-2">
-          <h3 className="font-heading text-lg font-bold">{game.name}</h3>
+      <div className={cn("flex flex-1 flex-col gap-2", variant === "preview" ? "p-3.5 sm:p-5" : "p-5")}>
+        <div className="flex items-center justify-between gap-2 sm:min-h-14">
+          <h3 className="font-heading text-base leading-tight font-bold sm:text-lg">{game.name}</h3>
           {/* La categoría solo se marca para "Exterior" — es la excepción (1 de 6 juegos), así
               que resaltarla dice más que repetir "Interior" en el resto de las cards. */}
           {variant === "catalog" && game.category === "Exterior" && (
-            <Badge className="shrink-0 gap-1 bg-brand-yellow/20 text-[11px] tracking-wide text-[#8a6600] uppercase">
+            <Badge className="shrink-0 gap-1 bg-brand-yellow/25 text-xs font-semibold text-[#7a5a00]">
               <Sun className="size-3" />
               Exterior
             </Badge>
           )}
         </div>
-        <p className="font-heading text-xl font-extrabold text-primary-deep">
+        <p className="font-heading text-lg font-extrabold text-primary-deep sm:text-xl">
           ${formatPrecio(game.precio)} <span className="text-xs font-semibold text-muted-foreground">/ 6 hs</span>
         </p>
-        <p className="flex-1 text-sm text-muted-foreground">{game.desc}</p>
+        <p className={cn("flex-1 text-sm text-muted-foreground", variant === "preview" && "hidden sm:block")}>
+          {game.desc}
+        </p>
 
         {variant === "preview" ? (
-          <span className="mt-1 text-sm font-bold text-primary-deep">Consultar disponibilidad →</span>
+          <span className="mt-auto text-sm font-bold text-primary-deep underline decoration-primary-deep/30 decoration-2 underline-offset-4 sm:mt-1">
+            Ver detalles
+          </span>
         ) : (
           <WhatsAppCtaButton
             location="game_card"

@@ -86,7 +86,7 @@ export const games: Game[] = [
     slug: "castillo-inflable",
     name: "Castillo Inflable",
     category: "Exterior",
-    desc: "El infaltable de toda fiesta, con nene saltando de alegría incluido.",
+    desc: "El infaltable de los cumpleaños infantiles: saltan, rebotan y se tiran por el tobogán.",
     measurements: "3 x 3 m",
     image: "/games/castillo-inflable.jpg",
     precio: 90000,

@@ -1,6 +1,6 @@
 import { EVENT_TYPES, games } from "@/lib/games";
 import { faqs } from "@/lib/faqs";
-import { LOCALITIES } from "@/components/coverage/coverage-marquee";
+import { LOCALITIES } from "@/lib/coverage";
 import { BUSINESS, SITE_URL } from "@/lib/seo";
 
 export const dynamic = "force-static";
