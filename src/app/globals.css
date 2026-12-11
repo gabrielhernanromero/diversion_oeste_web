@@ -147,13 +147,15 @@
 }
 
 /* Botón flotante de WhatsApp: se corre hacia arriba lo que mida lo que esté fijo abajo
-   (banner de cookies, barra del combo), que publican su alto en --bottom-ui-h. */
+   (banner de cookies, barra del combo), que publican su alto en --bottom-ui-h. Se mueve con
+   translate (compuesto en GPU) y no con bottom, para no generar layout shifts. */
 .wa-float {
-  bottom: calc(1rem + var(--bottom-ui-h, 0px));
+  bottom: 1rem;
+  translate: 0 calc(-1 * var(--bottom-ui-h, 0px));
 }
 @media (min-width: 40rem) {
   .wa-float {
-    bottom: calc(1.25rem + var(--bottom-ui-h, 0px));
+    bottom: 1.25rem;
   }
 }
 

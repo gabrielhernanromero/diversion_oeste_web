@@ -13,7 +13,7 @@ export function WhatsAppFloatButton() {
       href={buildWhatsAppLink(generalWhatsAppMessage())}
       location="float"
       aria-label="Escribinos por WhatsApp"
-      className="wa-float fixed right-4 z-40 flex size-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-[0_6px_20px_rgba(34,184,176,0.4)] transition-[bottom] duration-300 before:absolute before:inset-0 before:-z-10 before:rounded-full before:bg-secondary motion-safe:before:animate-[wa-ring_2.4s_ease-out_1.5s_3] sm:right-5 sm:size-15"
+      className="wa-float fixed right-4 z-40 flex size-14 items-center justify-center rounded-full bg-secondary text-secondary-foreground shadow-[0_6px_20px_rgba(34,184,176,0.4)] transition-[translate] duration-300 before:absolute before:inset-0 before:-z-10 before:rounded-full before:bg-secondary motion-safe:before:animate-[wa-ring_2.4s_ease-out_1.5s_3] sm:right-5 sm:size-15"
     >
       <WhatsAppIcon className="size-7" />
     </WhatsAppLink>
