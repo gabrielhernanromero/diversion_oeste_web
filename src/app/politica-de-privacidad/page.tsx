@@ -11,13 +11,13 @@ export default function PoliticaDePrivacidadPage() {
     <main className="flex-1 px-4 pt-28 pb-20 sm:px-6 sm:pt-32">
       <div className="mx-auto max-w-2xl">
         <h1 className="mb-2 font-heading text-3xl font-extrabold sm:text-4xl">Política de privacidad</h1>
-        <p className="mb-10 text-sm text-muted-foreground">Última actualización: agosto de 2026.</p>
+        <p className="mb-10 text-sm text-muted-foreground">Última actualización: diciembre de 2026.</p>
 
         <div className="flex flex-col gap-8 text-[15px] leading-relaxed text-foreground/85">
           <section>
             <h2 className="mb-2 font-heading text-lg font-bold text-foreground">Quiénes somos</h2>
             <p>
-              Este sitio (diversionoeste.com.ar) es operado por Diversión Oeste, emprendimiento de alquiler de juegos
+              Este sitio (diversionoeste.com) es operado por Diversión Oeste, emprendimiento de alquiler de juegos
               para fiestas y eventos en zona oeste del Gran Buenos Aires. Para cualquier consulta sobre tus datos,
               podés escribirnos por WhatsApp o a través del{" "}
               <a href="/contacto" className="font-bold text-primary-deep hover:underline">
@@ -39,6 +39,8 @@ export default function PoliticaDePrivacidadPage() {
             <p>
               Además, usamos Google Analytics para entender cómo se usa el sitio (páginas visitadas, dispositivo,
               origen del tráfico) mediante cookies, solo si aceptás el banner de cookies que aparece al ingresar.
+              Podés cambiar tu elección cuando quieras desde «Preferencias de cookies», al pie de cada página: si
+              retirás el consentimiento, dejamos de medir tu visita y borramos esas cookies de tu navegador.
             </p>
           </section>
 

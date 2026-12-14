@@ -1,6 +1,7 @@
 import Link from "next/link";
 import Image from "next/image";
 import { InstagramIcon } from "./instagram-icon";
+import { CookiePreferencesButton } from "./cookie-preferences-button";
 
 const FOOTER_LINKS = [
   { href: "/", label: "Inicio" },
@@ -52,6 +53,7 @@ export function Footer() {
           <Link href="/terminos-y-condiciones" className="text-xs text-background/65 hover:text-background">
             Términos y condiciones
           </Link>
+          <CookiePreferencesButton className="cursor-pointer text-xs text-background/65 hover:text-background" />
         </div>
       </div>
     </footer>

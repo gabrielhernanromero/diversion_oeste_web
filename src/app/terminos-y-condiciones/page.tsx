@@ -17,7 +17,7 @@ export default function TerminosYCondicionesPage() {
           <section>
             <h2 className="mb-2 font-heading text-lg font-bold text-foreground">Sobre este sitio</h2>
             <p>
-              Este sitio (diversionoeste.com.ar) es un canal informativo de Diversión Oeste para mostrar el catálogo
+              Este sitio (diversionoeste.com) es un canal informativo de Diversión Oeste para mostrar el catálogo
               de juegos y facilitar el contacto — no es una tienda online. Ningún precio se cobra ni se confirma acá:
               todo se cotiza y coordina directamente por WhatsApp.
             </p>
