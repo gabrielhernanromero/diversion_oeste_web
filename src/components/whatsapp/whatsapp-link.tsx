@@ -12,6 +12,7 @@ type WhatsAppLinkProps = {
   className?: string;
   children: ReactNode;
   "aria-label"?: string;
+  tabIndex?: number;
 };
 
 /**

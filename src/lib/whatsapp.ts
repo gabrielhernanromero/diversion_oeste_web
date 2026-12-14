@@ -34,6 +34,17 @@ export function coverageWhatsAppMessage(): string {
   return "¡Hola! Quiero saber si llegan a mi zona.\n\nLocalidad: \nFecha del evento: ";
 }
 
+/**
+ * Consulta desde la calculadora de envío. Lleva la localidad y el precio que le mostró la web
+ * (o que hay que cotizarlo), nunca la dirección exacta: esa la comparte la persona si quiere.
+ */
+export function envioWhatsAppMessage(localidad: string, envio: string | null): string {
+  const detalle = envio
+    ? `Según la web, el envío ${envio === "Sin cargo" ? "es sin cargo" : `es de ${envio}`}.`
+    : "¿Me cotizan el envío?";
+  return `¡Hola! Quiero alquilar juegos para un evento en ${localidad}. ${detalle}\n\nFecha del evento: \nJuegos que me interesan: `;
+}
+
 export type ContactWhatsAppData = {
   name: string;
   phone: string;

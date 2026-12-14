@@ -3,8 +3,17 @@ import Link from "next/link";
 import { PageHeroBand } from "@/components/hero/page-hero-band";
 import { WhatsAppCtaBand } from "@/components/cta/whatsapp-cta-band";
 import { WhatsAppLink } from "@/components/whatsapp/whatsapp-link";
+import { EnvioCotizador } from "@/components/envio/envio-cotizador";
 import { JsonLd } from "@/components/seo/json-ld";
-import { COVERAGE_GROUPS } from "@/lib/coverage";
+import {
+  LOCALIDADES_A_CONSULTAR,
+  SIN_CARGO_TEXTO,
+  ZONAS_EN_ORDEN,
+  listaConY,
+  localidadesDeZona,
+  precioEnvioTexto,
+} from "@/lib/envio";
+import { localidadesEnMapa } from "@/lib/envio-geo";
 import { getPublishedLocalidades } from "@/lib/localidades";
 import { games } from "@/lib/games";
 import { formatPrecio } from "@/lib/combo";
@@ -12,9 +21,8 @@ import { coverageJsonLd } from "@/lib/seo";
 import { buildWhatsAppLink, coverageWhatsAppMessage } from "@/lib/whatsapp";
 
 export const metadata: Metadata = {
-  title: "Zona de cobertura: alquiler de juegos en Zona Oeste, CABA y GBA",
-  description:
-    "Alquiler de juegos para eventos en Morón, Castelar, Haedo, Ituzaingó, Hurlingham, Merlo, Ramos Mejía, San Justo y toda la Zona Oeste del GBA. También Capital Federal y resto del GBA.",
+  title: "Zona de cobertura y envío: alquiler de juegos en Zona Oeste",
+  description: `Envío sin cargo en ${SIN_CARGO_TEXTO}. Calculá el envío a tu dirección: precio fijo por zona en Ituzaingó, Ramos Mejía, San Justo, Hurlingham, Merlo y toda la Zona Oeste. También CABA y GBA.`,
   alternates: { canonical: "/zona-de-cobertura" },
 };
 
@@ -25,101 +33,129 @@ export default function ZonaDeCoberturaPage() {
     <main className="flex-1">
       <JsonLd data={coverageJsonLd()} />
       <PageHeroBand
-        title="Zona de cobertura"
-        subtitle="Llevamos, armamos y retiramos los juegos en toda la Zona Oeste. También vamos a Capital Federal y al resto del GBA."
+        title="Zona de cobertura y envío"
+        subtitle={`Envío sin cargo en ${SIN_CARGO_TEXTO}. Al resto de Zona Oeste llegamos con un precio fijo según tu localidad.`}
       />
 
-      <section aria-labelledby="partidos-heading" className="mx-auto max-w-6xl px-4 pt-16 pb-14 sm:px-6 sm:pt-20 lg:px-12">
-        <h2 id="partidos-heading" className="mb-2.5 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
-          Zona Oeste, partido por partido
+      <section
+        id="envio"
+        aria-labelledby="envio-heading"
+        className="mx-auto max-w-6xl scroll-mt-24 px-4 pt-14 pb-14 sm:px-6 sm:pt-20 lg:px-12"
+      >
+        <h2 id="envio-heading" className="mb-2.5 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
+          Calculá tu envío
         </h2>
-        <p className="mb-10 max-w-2xl text-[17px] text-muted-foreground">
-          Estas son las localidades donde trabajamos habitualmente. Si la tuya no aparece pero está cerca, escribinos
-          igual.
+        <p className="mb-8 max-w-2xl text-[17px] text-muted-foreground">
+          El envío cubre llevar y retirar los juegos, y es un precio fijo por evento. El armado y desarmado ya están
+          incluidos en el precio de cada juego.
         </p>
-        <div className="grid gap-x-12 gap-y-9 sm:grid-cols-2 lg:grid-cols-3">
-          {COVERAGE_GROUPS.map((group) => (
-            <section key={group.partido} aria-labelledby={`partido-${group.partido}`}>
-              <h3
-                id={`partido-${group.partido}`}
-                className="mb-3 border-b-2 border-foreground/10 pb-2 font-heading text-xl font-bold"
+        <EnvioCotizador localidades={localidadesEnMapa()} />
+      </section>
+
+      <section aria-labelledby="zonas-heading" className="mx-auto max-w-6xl px-4 pb-14 sm:px-6 lg:px-12">
+        <div className="border-t border-foreground/10 pt-12">
+          <h2 id="zonas-heading" className="mb-2.5 font-heading text-3xl font-extrabold tracking-tight sm:text-4xl">
+            Precio del envío por localidad
+          </h2>
+          <p className="mb-10 max-w-2xl text-[17px] text-muted-foreground">
+            Cada localidad tiene un precio fijo. Si tu dirección queda justo en el límite entre dos, te lo confirmamos
+            por WhatsApp.
+          </p>
+          <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
+            {ZONAS_EN_ORDEN.map((zona) => (
+              <section key={zona.id} aria-labelledby={`zona-${zona.id}`}>
+                <h3
+                  id={`zona-${zona.id}`}
+                  className="mb-3 flex items-center gap-2.5 border-b-2 border-foreground/10 pb-2.5 font-heading text-2xl font-extrabold"
+                >
+                  <span aria-hidden="true" className="size-4 shrink-0 rounded-[5px]" style={{ backgroundColor: zona.color }} />
+                  {zona.precio === 0 ? "Sin cargo" : precioEnvioTexto(zona.id)}
+                </h3>
+                <ul className="grid gap-1.5">
+                  {[...localidadesDeZona(zona.id)].sort((a, b) => a.nombre.localeCompare(b.nombre, "es")).map((l) => {
+                    const slug = localidadesConPagina.get(l.nombre);
+                    return (
+                      <li key={l.slug} className="text-[15px] leading-snug">
+                        {slug ? (
+                          <Link
+                            href={`/zona-de-cobertura/${slug}`}
+                            className="font-semibold underline decoration-foreground/30 underline-offset-4 hover:decoration-foreground"
+                          >
+                            {l.nombre}
+                          </Link>
+                        ) : (
+                          <span className="font-semibold">{l.nombre}</span>
+                        )}{" "}
+                        <span className="text-sm text-muted-foreground">({l.partido})</span>
+                      </li>
+                    );
+                  })}
+                </ul>
+              </section>
+            ))}
+          </div>
+
+          <div className="mt-12 grid gap-8 rounded-3xl bg-muted p-6 sm:p-8 lg:grid-cols-2 lg:gap-12">
+            <div>
+              <h3 className="mb-2 font-heading text-xl font-bold">Más lejos: te cotizamos el envío</h3>
+              <p className="mb-4 text-[15px] leading-relaxed text-muted-foreground">
+                También llegamos a {listaConY(LOCALIDADES_A_CONSULTAR.map((l) => l.nombre))}, al resto de Capital Federal
+                y al Gran Buenos Aires. Ahí el envío se cotiza según la distancia a tu evento.
+              </p>
+              <WhatsAppLink
+                href={buildWhatsAppLink(coverageWhatsAppMessage())}
+                location="coverage"
+                className="font-bold text-primary-deep underline decoration-2 underline-offset-4 hover:decoration-primary"
               >
-                Partido de {group.partido}
-              </h3>
-              <ul className="flex flex-wrap gap-2">
-                {group.localities.map((locality) => {
-                  const slug = localidadesConPagina.get(locality);
-                  const chip =
-                    "inline-block rounded-xl border-[1.5px] border-secondary bg-secondary/10 px-3.5 py-2 text-sm font-semibold text-foreground";
-                  return (
-                    <li key={locality}>
-                      {slug ? (
-                        <Link href={`/zona-de-cobertura/${slug}`} className={`${chip} underline-offset-4 hover:underline`}>
-                          {locality}
-                        </Link>
-                      ) : (
-                        <span className={chip}>{locality}</span>
-                      )}
-                    </li>
-                  );
-                })}
+                Pedí tu cotización por WhatsApp
+              </WhatsAppLink>
+            </div>
+            <div>
+              <h3 className="mb-2 font-heading text-xl font-bold">Qué incluye el envío</h3>
+              <ul className="grid list-disc gap-1.5 pl-5 text-[15px] leading-relaxed text-muted-foreground">
+                <li>Llevar los juegos a tu evento y retirarlos al terminar.</li>
+                <li>Es un precio por evento: cuesta lo mismo si alquilás un juego o varios.</li>
+                <li>El armado y desarmado no se cobran aparte: ya están en el precio de cada juego.</li>
+                <li>La mesa de pool viaja en flete, así que si la sumás, su traslado se cotiza aparte.</li>
               </ul>
-            </section>
-          ))}
+            </div>
+          </div>
         </div>
       </section>
 
       <section className="mx-auto max-w-6xl px-4 pb-16 sm:px-6 sm:pb-24 lg:px-12">
-        <div className="grid gap-10 border-t border-foreground/10 pt-12 lg:grid-cols-2 lg:gap-14">
-          <div>
-            <h2 className="mb-3 font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Capital Federal y resto del GBA
-            </h2>
-            <p className="mb-5 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
-              Fuera de Zona Oeste también llegamos, con el mismo servicio: llevamos los juegos en vehículo propio, los
-              armamos y al terminar los retiramos. El costo del traslado se cotiza según la distancia real a tu evento.
-            </p>
-            <WhatsAppLink
-              href={buildWhatsAppLink(coverageWhatsAppMessage())}
-              location="coverage"
-              className="font-bold text-primary-deep underline decoration-2 underline-offset-4 hover:decoration-primary"
-            >
-              Consultá si llegamos a tu zona
-            </WhatsAppLink>
-          </div>
-          <div>
-            <h2 className="mb-3 font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
-              Juegos disponibles en todas las zonas
-            </h2>
-            <ul className="divide-y divide-foreground/10 border-y border-foreground/10">
-              {games.map((game) => (
-                <li key={game.slug}>
-                  <Link
-                    href={`/juegos/${game.slug}`}
-                    className="flex items-baseline justify-between gap-4 py-3 font-semibold hover:text-primary-deep"
-                  >
-                    <span>Alquiler de {game.name}</span>
-                    <span className="shrink-0 font-heading font-extrabold text-primary-deep">
-                      ${formatPrecio(game.precio)}{" "}
-                      <span className="text-xs font-semibold text-muted-foreground">/ 6 hs</span>
-                    </span>
-                  </Link>
-                </li>
-              ))}
-            </ul>
-            <Link
-              href="/armar-combo"
-              className="mt-5 inline-block rounded-2xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
-            >
-              Armá tu combo y ahorrá hasta 30%
-            </Link>
-          </div>
+        <div className="border-t border-foreground/10 pt-12">
+          <h2 className="mb-3 font-heading text-2xl font-extrabold tracking-tight sm:text-3xl">
+            Juegos disponibles en todas las zonas
+          </h2>
+          <ul className="max-w-2xl divide-y divide-foreground/10 border-y border-foreground/10">
+            {games.map((game) => (
+              <li key={game.slug}>
+                <Link
+                  href={`/juegos/${game.slug}`}
+                  className="flex items-baseline justify-between gap-4 py-3 font-semibold hover:text-primary-deep"
+                >
+                  <span>Alquiler de {game.name}</span>
+                  <span className="shrink-0 font-heading font-extrabold text-primary-deep">
+                    ${formatPrecio(game.precio)}{" "}
+                    <span className="text-xs font-semibold text-muted-foreground">/ 6 hs</span>
+                  </span>
+                </Link>
+              </li>
+            ))}
+          </ul>
+          <Link
+            href="/armar-combo"
+            className="mt-5 inline-block rounded-2xl bg-primary px-5 py-3 text-sm font-bold text-primary-foreground transition-colors hover:bg-primary/90"
+          >
+            Armá tu combo y ahorrá hasta 30%
+          </Link>
         </div>
       </section>
 
       <WhatsAppCtaBand
         heading="¿Tu evento es en otra zona?"
-        subtext="Contanos la localidad y la fecha, y te pasamos disponibilidad y precio con el traslado."
+        subtext="Contanos la localidad y la fecha, y te pasamos disponibilidad y el precio con el envío."
       />
     </main>
   );

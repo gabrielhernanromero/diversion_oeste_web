@@ -12,6 +12,7 @@ import { buildWhatsAppLink, comboWhatsAppMessage } from "@/lib/whatsapp";
 import { WhatsAppCtaButton } from "@/components/whatsapp/whatsapp-cta-button";
 import { WhatsAppLink } from "@/components/whatsapp/whatsapp-link";
 import { WhatsAppIcon } from "@/components/whatsapp/whatsapp-icon";
+import { SIN_CARGO_TEXTO } from "@/lib/envio";
 
 type ComboBuilderProps = {
   games: Game[];
@@ -177,6 +178,7 @@ export function ComboBuilder({ games }: ComboBuilderProps) {
                 ${formatPrecio(precioFinal)} <span className="text-base font-semibold text-background/70">/ 6 hs</span>
               </p>
               {ahorro > 0 && <p className="mt-1 text-sm font-semibold text-brand-yellow">Ahorrás ${formatPrecio(ahorro)}</p>}
+              <p className="mt-2 text-xs leading-relaxed text-background/70">Más el envío según tu localidad: sin cargo en {SIN_CARGO_TEXTO}.</p>
             </div>
             <WhatsAppCtaButton
               location="combo"

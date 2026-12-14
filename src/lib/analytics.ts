@@ -21,6 +21,7 @@ export type WhatsAppLocation =
   | "combo"
   | "combo_bar"
   | "coverage"
+  | "envio"
   | "footer";
 
 /**
@@ -34,4 +35,12 @@ export function trackWhatsAppClick(params: { location: WhatsAppLocation; games?:
     ...(params.games?.length ? { games: params.games.join(", "), games_count: params.games.length } : {}),
     ...(params.value ? { value: params.value, currency: "ARS" } : {}),
   });
+}
+
+/**
+ * Cotización de envío mostrada en la calculadora. Manda la localidad y la zona (nunca la
+ * dirección) para ver desde dónde consulta la gente y cuánto pesa cada zona.
+ */
+export function trackShippingQuote(params: { locality: string; zone: number | "consultar"; method: "localidad" | "direccion" | "mapa" }) {
+  trackEvent("shipping_quote", { locality: params.locality, zone: String(params.zone), method: params.method });
 }

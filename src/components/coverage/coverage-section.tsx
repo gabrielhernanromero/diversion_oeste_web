@@ -1,8 +1,9 @@
 import Link from "next/link";
 import { cn } from "@/lib/utils";
 import { WhatsAppLink } from "@/components/whatsapp/whatsapp-link";
+import { ResumenZonas } from "@/components/envio/resumen-zonas";
 import { buildWhatsAppLink, coverageWhatsAppMessage } from "@/lib/whatsapp";
-import { LOCALITIES } from "@/lib/coverage";
+import { SIN_CARGO_TEXTO } from "@/lib/envio";
 
 type CoverageSectionProps = {
   layout?: "wide" | "narrow";
@@ -16,42 +17,30 @@ export function CoverageSection({ layout = "wide", className }: CoverageSectionP
         <h2 className="mb-3.5 font-heading text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-[32px]">
           ¿Dónde llegamos?
         </h2>
-        <p className="mb-5 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
-          Somos de Zona Oeste y ahí tenemos la mayoría de nuestros eventos, pero llegamos a toda Capital Federal y el
-          Gran Buenos Aires. Armamos y desarmamos con vehículo propio; el costo del traslado se cotiza según la
-          distancia real a tu evento.
+        <p className="mb-6 max-w-lg text-[15px] leading-relaxed text-muted-foreground">
+          Somos de Zona Oeste. El envío es <strong className="font-bold text-foreground">sin cargo en {SIN_CARGO_TEXTO}</strong>, y
+          al resto de la zona llegamos con un precio fijo según tu localidad. También vamos a Capital Federal y al resto
+          del Gran Buenos Aires.
         </p>
-        <div className="flex flex-wrap gap-x-6 gap-y-3">
+        <div className="flex flex-wrap items-center gap-x-6 gap-y-3">
+          <Link
+            href="/zona-de-cobertura#envio"
+            className="rounded-2xl bg-foreground px-5 py-3 text-sm font-bold text-background transition-colors hover:bg-foreground/90"
+          >
+            Calculá el envío a tu casa
+          </Link>
           <WhatsAppLink
             href={buildWhatsAppLink(coverageWhatsAppMessage())}
             location="coverage"
             className="font-bold text-primary-deep underline decoration-2 underline-offset-4 hover:decoration-primary"
           >
-            Consultá si llegamos a tu zona
+            Consultá por WhatsApp
           </WhatsAppLink>
-          <Link
-            href="/zona-de-cobertura"
-            className="font-bold text-foreground underline decoration-foreground/30 decoration-2 underline-offset-4 hover:decoration-foreground"
-          >
-            Ver zonas por partido
-          </Link>
         </div>
       </div>
-      <div className="min-w-0">
-        <ul className="flex flex-wrap gap-2" aria-label="Localidades donde trabajamos habitualmente">
-          {LOCALITIES.map((locality) => (
-            <li
-              key={locality}
-              className="rounded-xl border-[1.5px] border-secondary bg-secondary/10 px-3.5 py-2 text-sm font-semibold text-foreground"
-            >
-              {locality}
-            </li>
-          ))}
-        </ul>
-        <p className="mt-4 text-[13px] leading-relaxed text-muted-foreground">
-          Estas son algunas de las localidades donde ya trabajamos habitualmente. Si sos de otra zona de Capital o del
-          Gran Buenos Aires, escribinos igual: coordinamos el traslado y te cotizamos sin compromiso.
-        </p>
+      <div className="min-w-0 rounded-3xl bg-muted p-5 sm:p-6">
+        <p className="mb-3.5 font-heading text-base font-bold">Precio del envío, por evento</p>
+        <ResumenZonas />
       </div>
     </div>
   );

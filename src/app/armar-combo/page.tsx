@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { PageHeroBand } from "@/components/hero/page-hero-band";
 import { ComboBuilder } from "@/components/combo/combo-builder";
 import { games } from "@/lib/games";
+import { SIN_CARGO_TEXTO } from "@/lib/envio";
 
 export const metadata: Metadata = {
   title: "Armá tu combo de juegos con hasta 30% off",
@@ -19,6 +21,16 @@ export default function ArmarComboPage() {
       />
       <section className="mx-auto max-w-6xl px-4 pt-20 pb-14 sm:px-6 lg:px-12">
         <ComboBuilder games={games} />
+        <p className="mt-10 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
+          El precio del combo no incluye el envío: es sin cargo en {SIN_CARGO_TEXTO}, y al resto de Zona Oeste tiene un
+          precio fijo según la localidad.{" "}
+          <Link
+            href="/zona-de-cobertura#envio"
+            className="font-bold text-foreground underline decoration-foreground/30 decoration-2 underline-offset-4 hover:decoration-foreground"
+          >
+            Calculá el envío a tu casa
+          </Link>
+        </p>
       </section>
     </main>
   );

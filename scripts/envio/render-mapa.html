@@ -1,0 +1,59 @@
+<!doctype html>
+<!--
+  Render único del mapa base de /zona-de-cobertura (public/mapa/zona-oeste.webp). Ver README.md.
+  Encuadra todas las localidades de src/data/envio-poligonos.json, usa el estilo Positron de
+  OpenFreeMap sin nombres de lugares ni carteles de rutas (las etiquetas las dibuja el sitio) y
+  descarga un PNG de 2400 x 1960. Los límites que muestra abajo van a MAPA en src/lib/envio-mapa.ts.
+-->
+<html>
+  <head>
+    <meta charset="utf-8" />
+    <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.css" />
+    <script src="https://unpkg.com/maplibre-gl@5.24.0/dist/maplibre-gl.js"></script>
+    <style>
+      body { margin: 0; font-family: system-ui, sans-serif; }
+      #map { width: 1200px; height: 980px; }
+      pre { padding: 12px; }
+    </style>
+  </head>
+  <body>
+    <div id="map"></div>
+    <pre id="salida">Renderizando…</pre>
+    <script>
+      (async () => {
+        const style = await (await fetch("https://tiles.openfreemap.org/styles/positron")).json();
+        const sacar = new Set([
+          "highway-name-path", "highway-name-minor", "waterway_line_label", "water_name_point_label",
+          "water_name_line_label", "airport", "highway-shield-non-us", "highway-shield-us-interstate", "road_shield_us",
+        ]);
+        style.layers = style.layers.filter((l) => !sacar.has(l.id) && !l.id.startsWith("label_"));
+
+        const poligonos = await (await fetch("../../src/data/envio-poligonos.json")).json();
+        let w = 180, e = -180, s = 90, n = -90;
+        for (const { geometria: g } of Object.values(poligonos)) {
+          for (const poly of g.type === "MultiPolygon" ? g.coordinates : [g.coordinates]) {
+            for (const [x, y] of poly[0]) { w = Math.min(w, x); e = Math.max(e, x); s = Math.min(s, y); n = Math.max(n, y); }
+          }
+        }
+
+        const map = new maplibregl.Map({
+          container: "map", style, bounds: [[w, s], [e, n]], fitBoundsOptions: { padding: 40 },
+          interactive: false, attributionControl: false, preserveDrawingBuffer: true, pixelRatio: 2, fadeDuration: 0,
+        });
+        map.once("idle", () => {
+          const b = map.getBounds();
+          document.getElementById("salida").textContent = JSON.stringify(
+            { ancho: map.getCanvas().width, alto: map.getCanvas().height, oeste: b.getWest(), este: b.getEast(), norte: b.getNorth(), sur: b.getSouth() },
+            null, 2,
+          );
+          map.getCanvas().toBlob((blob) => {
+            const a = document.createElement("a");
+            a.href = URL.createObjectURL(blob);
+            a.download = "zona-oeste.png";
+            a.click();
+          }, "image/png");
+        });
+      })();
+    </script>
+  </body>
+</html>

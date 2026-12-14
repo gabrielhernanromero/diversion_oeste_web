@@ -2,6 +2,7 @@ import { games, type Game } from "@/lib/games";
 import { faqs } from "@/lib/faqs";
 import { formatPrecio } from "@/lib/combo";
 import { COVERAGE_GROUPS, LOCALITIES } from "@/lib/coverage";
+import { SIN_CARGO_TEXTO } from "@/lib/envio";
 
 // Fallback al dominio real (no a localhost): si la variable falta en Vercel, las canónicas,
 // el sitemap y el JSON-LD siguen apuntando a producción en vez de romper el SEO en silencio.
@@ -15,7 +16,7 @@ export const BUSINESS = {
   // Frase "de entidad": la misma definición en meta description, JSON-LD, llms.txt y el texto
   // del Home, para que buscadores y modelos de IA describan la marca de forma consistente.
   summary:
-    "Diversión Oeste es una empresa de alquiler de juegos para fiestas y eventos con base en la zona oeste del Gran Buenos Aires (Argentina). Alquila metegol, pool, beer pong, yenga gigante, penta tejo y castillo inflable para cumpleaños, fiestas de 15, eventos de empresa y kermeses escolares, con entrega, armado y retiro incluidos.",
+    `Diversión Oeste es una empresa de alquiler de juegos para fiestas y eventos con base en la zona oeste del Gran Buenos Aires (Argentina). Alquila metegol, pool, beer pong, yenga gigante, penta tejo y castillo inflable para cumpleaños, fiestas de 15, eventos de empresa y kermeses escolares, con armado incluido y envío sin cargo en ${SIN_CARGO_TEXTO} (al resto de Zona Oeste, precio fijo según la localidad).`,
   region: "Zona Oeste del Gran Buenos Aires",
 };
 
@@ -55,7 +56,7 @@ export function organizationJsonLd() {
           { "@type": "AdministrativeArea", name: "Zona Oeste del Gran Buenos Aires" },
           { "@type": "AdministrativeArea", name: "Gran Buenos Aires" },
           { "@type": "City", name: "Ciudad Autónoma de Buenos Aires" },
-          ...LOCALITIES.map((name) => ({ "@type": "City", name })),
+          ...LOCALITIES.map((name) => ({ "@type": "Place", name })),
         ],
         knowsAbout: [
           "Alquiler de juegos para fiestas",
@@ -169,11 +170,10 @@ export function coverageJsonLd() {
         provider: { "@id": absoluteUrl("/#business") },
         areaServed: [
           ...COVERAGE_GROUPS.map((group) => ({
-            "@type": "AdministrativeArea",
-            name: `Partido de ${group.partido}`,
-            containsPlace: group.localities.map((name) => ({ "@type": "City", name })),
+            "@type": group.partido === "CABA" ? "City" : "AdministrativeArea",
+            name: group.nombre,
+            containsPlace: group.localities.map((name) => ({ "@type": "Place", name })),
           })),
-          { "@type": "City", name: "Ciudad Autónoma de Buenos Aires" },
           { "@type": "AdministrativeArea", name: "Gran Buenos Aires" },
         ],
       },
