@@ -9,6 +9,7 @@ import {
   LOCALIDADES_POR_DISTANCIA,
   LOCALIDADES_SEGUN_DIRECCION,
   SIN_CARGO_TEXTO,
+  aclaracionSinCargo,
   ZONAS_EN_ORDEN,
   listaConY,
   localidadesDeZona,
@@ -59,8 +60,8 @@ export default function ZonaDeCoberturaPage() {
             Precio del envío por localidad
           </h2>
           <p className="mb-10 max-w-2xl text-[17px] text-muted-foreground">
-            Cada localidad tiene un precio fijo. Si tu dirección queda justo en el límite entre dos, te lo confirmamos
-            por WhatsApp.
+            El envío es sin cargo solo en {SIN_CARGO_TEXTO}. {aclaracionSinCargo()} Si tu dirección queda justo en el
+            límite entre dos localidades, te lo confirmamos por WhatsApp.
           </p>
           <div className="grid gap-x-10 gap-y-10 sm:grid-cols-2 lg:grid-cols-4">
             {ZONAS_EN_ORDEN.map((zona) => (

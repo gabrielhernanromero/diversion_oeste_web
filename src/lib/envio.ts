@@ -192,6 +192,16 @@ export function getLocalidadSegunDireccion(slug: string): LocalidadSegunDireccio
   return LOCALIDADES_SEGUN_DIRECCION.find((l) => l.slug === slug);
 }
 
+/**
+ * "Morón" es la localidad y también el partido: aclara cuáles son del partido pero no van sin cargo,
+ * para que nadie lea "sin cargo en Morón" como todo el partido.
+ */
+export function aclaracionSinCargo(): string {
+  const conPrecio = LOCALIDADES_ENVIO.filter((l) => l.partido === "Morón" && l.zona !== 0);
+  const detalle = conPrecio.map((l) => `${l.nombre} (${precioEnvioTexto(l.zona)})`);
+  return `${listaConY(detalle)} son del partido de Morón, pero no entran en el envío sin cargo.`;
+}
+
 /** "Sin cargo" o "$20.000". */
 export function precioEnvioTexto(zona: ZonaId): string {
   return precioTexto(ZONAS[zona].precio);
