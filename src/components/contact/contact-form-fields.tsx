@@ -5,7 +5,9 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { games } from "@/lib/games";
-import { getDescuentoPorCantidad, calcularPrecioFinal, formatPrecio } from "@/lib/combo";
+import { formatPrecio } from "@/lib/combo";
+import { SIN_CARGO_TEXTO } from "@/lib/envio";
+import { armarPresupuesto, envioDeZonaEscrita } from "@/lib/presupuesto";
 
 type ContactFormFieldsProps = {
   defaultGames?: string[];
@@ -16,16 +18,15 @@ type ContactFormFieldsProps = {
 export function ContactFormFields({ defaultGames = [], defaultMessage, idPrefix }: ContactFormFieldsProps) {
   const fieldId = (name: string) => (idPrefix ? `${idPrefix}-${name}` : name);
   const [checkedNames, setCheckedNames] = useState<string[]>(defaultGames);
+  const [zona, setZona] = useState("");
 
   function toggleGame(name: string) {
     setCheckedNames((prev) => (prev.includes(name) ? prev.filter((n) => n !== name) : [...prev, name]));
   }
 
   const selectedGames = games.filter((game) => checkedNames.includes(game.name));
-  const cantidad = selectedGames.length;
-  const precioLista = selectedGames.reduce((sum, game) => sum + game.precio, 0);
-  const descuento = getDescuentoPorCantidad(cantidad);
-  const precioFinal = calcularPrecioFinal(precioLista, descuento);
+  const presupuesto = armarPresupuesto(selectedGames, envioDeZonaEscrita(zona));
+  const { cantidad, precioLista, descuento, juegos: precioFinal, envio, total } = presupuesto;
 
   return (
     <>
@@ -75,12 +76,17 @@ export function ContactFormFields({ defaultGames = [], defaultMessage, idPrefix 
               <span className="font-heading text-2xl font-extrabold text-primary">${formatPrecio(precioFinal)}</span>
               <span className="text-xs font-medium text-background/60">/ 6 hs</span>
             </div>
+            <p className="mt-1.5 text-xs leading-relaxed text-background/80">
+              {envio
+                ? `Envío a ${envio.lugar}: ${envio.texto.toLowerCase()}.${total ? ` ${total.rotulo}: $${formatPrecio(total.monto)}.` : ""}`
+                : `El envío va aparte, según tu localidad: es sin cargo en ${SIN_CARGO_TEXTO}.`}
+            </p>
           </div>
         )}
       </div>
       <div className="grid gap-2">
         <Label htmlFor={fieldId("zone")}>Zona / localidad</Label>
-        <Input id={fieldId("zone")} name="zone" placeholder="Ej: Morón" required />
+        <Input id={fieldId("zone")} name="zone" placeholder="Ej: Morón" value={zona} onChange={(e) => setZona(e.target.value)} required />
       </div>
       <div className="grid gap-2">
         <Label htmlFor={fieldId("message")}>Mensaje adicional</Label>

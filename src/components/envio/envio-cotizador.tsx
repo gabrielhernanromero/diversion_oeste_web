@@ -1,20 +1,17 @@
 "use client";
 
-import { useEffect, useId, useRef, useState, useTransition, type FormEvent } from "react";
+import { useEffect, useId, useRef, useState } from "react";
 import Image from "next/image";
 import { MapPin, Search, X } from "lucide-react";
 import { cn } from "@/lib/utils";
-import { trackShippingQuote } from "@/lib/analytics";
 import {
   COLOR_POR_DISTANCIA,
   ZONAS,
   getLocalidadEnvio,
   getLocalidadSegunDireccion,
-  localidadExacta,
   partidoTexto,
   precioEnvioTexto,
   precioTexto,
-  sugerirLocalidades,
 } from "@/lib/envio";
 import { MAPA, dentroDelMapa, proyectar } from "@/lib/envio-mapa";
 import type { LocalidadEnMapa } from "@/lib/envio-geo";
@@ -23,189 +20,19 @@ import { WhatsAppCtaButton } from "@/components/whatsapp/whatsapp-cta-button";
 import { WhatsAppIcon } from "@/components/whatsapp/whatsapp-icon";
 import { WhatsAppLink } from "@/components/whatsapp/whatsapp-link";
 import { ResumenZonas } from "./resumen-zonas";
-import { buscarDireccion, buscarLocalidad, type AvisoDireccion, type CandidatoDireccion, type OpcionLocalidad } from "./actions";
-
-type Seleccion =
-  /** Localidad con precio fijo. */
-  | { tipo: "envio"; slug: string; direccion?: string; punto?: [number, number] }
-  /** Localidad del mapa sin un precio único: falta la dirección. */
-  | { tipo: "faltaDireccion"; slug: string; nombre: string; direccion?: undefined; punto?: undefined }
-  /** Precio por distancia, o null si queda demasiado lejos y hay que cotizarlo a mano. */
-  | { tipo: "distancia"; nombre: string; partido: string; precio: number | null; direccion?: string; punto?: [number, number] };
-
-type Opcion = { clave: string; titulo: string; detalle: string; seleccion: Seleccion };
-type Opciones = { titulo: string; items: Opcion[]; esDireccion: boolean };
-
-const MENSAJES = {
-  sinCoincidencia:
-    "No encontramos esa localidad. Probá con calle, número y localidad (por ejemplo, Belgrano 450, Morón) o escribinos y te cotizamos el envío.",
-  sinAltura: "Sumale la altura a la calle, por ejemplo: Belgrano 450, Morón.",
-  esquina:
-    "Las esquinas no las podemos ubicar. Escribí una de las dos calles con la altura aproximada, por ejemplo: Rivadavia 17500, Morón.",
-  noEncontrada:
-    "No encontramos esa dirección. Revisá cómo está escrita y sumale tu localidad (por ejemplo, Maipú 300, Banfield), o escribinos y te cotizamos.",
-  ninguna:
-    "Sumale tu localidad a la dirección, por ejemplo: Maipú 300, Banfield. Si ya la pusiste y no aparece, escribinos y te cotizamos el envío.",
-  servicio: "No pudimos buscar direcciones en este momento. Escribí el nombre de tu localidad o consultanos por WhatsApp.",
-};
-
-function precioEstimadoTexto(precio: number | null): string {
-  return precio === null ? "a consultar" : `${precioTexto(precio)} (estimado)`;
-}
-
-function opcionDeLocalidad(o: OpcionLocalidad): Opcion[] {
-  if (o.tipo === "distancia") {
-    return [
-      {
-        clave: `${o.nombre}|${o.partido}`,
-        titulo: o.nombre,
-        detalle: `${partidoTexto(o.partido)} · ${precioEstimadoTexto(o.precioEstimado)}`,
-        seleccion: { tipo: "distancia", nombre: o.nombre, partido: o.partido, precio: o.precioEstimado },
-      },
-    ];
-  }
-  if (o.tipo === "segunDireccion") {
-    const l = getLocalidadSegunDireccion(o.slug);
-    if (!l) return [];
-    return [
-      {
-        clave: l.slug,
-        titulo: l.nombre,
-        detalle: `${partidoTexto(l.partido)} · según tu dirección`,
-        seleccion: { tipo: "faltaDireccion", slug: l.slug, nombre: l.nombre },
-      },
-    ];
-  }
-  const l = getLocalidadEnvio(o.slug);
-  if (!l) return [];
-  return [
-    {
-      clave: l.slug,
-      titulo: l.nombre,
-      detalle: `${partidoTexto(l.partido)} · ${precioEnvioTexto(l.zona)}`,
-      seleccion: { tipo: "envio", slug: l.slug },
-    },
-  ];
-}
-
-function opcionDeCandidato(c: CandidatoDireccion): Opcion {
-  const localidad = c.slug ? getLocalidadEnvio(c.slug) : undefined;
-  // "Banfield (Partido de Lomas de Zamora)", pero "Partido de Quilmes" a secas si no sabemos la localidad.
-  const lugar = c.lugar === c.partido && !localidad ? partidoTexto(c.partido) : c.partido === "CABA" && !localidad ? c.lugar : `${c.lugar} (${partidoTexto(c.partido)})`;
-  return {
-    clave: `${c.punto[0]},${c.punto[1]}`,
-    titulo: c.direccion,
-    detalle: `${lugar} · ${localidad ? precioEnvioTexto(localidad.zona) : precioEstimadoTexto(c.precioEstimado)}`,
-    seleccion: localidad
-      ? { tipo: "envio", slug: localidad.slug, direccion: c.direccion, punto: c.punto }
-      : { tipo: "distancia", nombre: c.lugar, partido: c.partido, precio: c.precioEstimado, direccion: c.direccion, punto: c.punto },
-  };
-}
-
-function tituloDeOpciones(aviso: AvisoDireccion | null, cantidad: number): string {
-  const unica = cantidad === 1;
-  if (aviso?.tipo === "lugarDesconocido") {
-    return `No reconocimos «${aviso.lugar}». ¿Tu dirección es ${unica ? "esta" : "alguna de estas"}?`;
-  }
-  if (aviso?.tipo === "otroLugar") {
-    return `No encontramos esa calle en ${aviso.lugar}, pero sí acá. ¿Es ${unica ? "esta" : "alguna de estas"}?`;
-  }
-  return "Encontramos esa calle en más de un lugar. ¿Cuál es la tuya?";
-}
+import { ListaOpciones, Sugerencias } from "./opciones-envio";
+import { useBuscadorEnvio, type Seleccion } from "./use-buscador-envio";
 
 export function EnvioCotizador({ localidades }: { localidades: LocalidadEnMapa[] }) {
   const inputId = useId();
   const ayudaId = useId();
-  const [texto, setTexto] = useState("");
-  const [seleccion, setSeleccion] = useState<Seleccion | null>(null);
-  const [opciones, setOpciones] = useState<Opciones | null>(null);
-  const [mensaje, setMensaje] = useState<string | null>(null);
-  const [buscando, startTransition] = useTransition();
-
-  const tieneAltura = /\d/.test(texto);
-  const sugerencias =
-    !tieneAltura && texto.trim().length >= 2 && !seleccion && !opciones
-      ? sugerirLocalidades(texto).slice(0, 6)
-      : [];
-
-  function elegir(sel: Seleccion, metodo: "localidad" | "direccion" | "mapa") {
-    setSeleccion(sel);
-    setOpciones(null);
-    setMensaje(null);
-    if (sel.tipo === "envio") {
-      const l = getLocalidadEnvio(sel.slug);
-      if (l) trackShippingQuote({ locality: l.nombre, zone: l.zona, method: metodo });
-    } else if (sel.tipo === "distancia") {
-      trackShippingQuote({ locality: sel.nombre, zone: sel.precio === null ? "consultar" : "estimado", method: metodo });
-    }
-  }
-
-  function limpiarResultado() {
-    setSeleccion(null);
-    setOpciones(null);
-    setMensaje(null);
-  }
-
-  function onSubmit(event: FormEvent<HTMLFormElement>) {
-    event.preventDefault();
-    const q = texto.trim();
-    if (q.length < 2) return;
-    limpiarResultado();
-
-    const esDireccion = /\d/.test(q);
-    const exacta = esDireccion ? undefined : localidadExacta(q);
-    if (exacta) {
-      elegir({ tipo: "envio", slug: exacta.slug }, "localidad");
-      return;
-    }
-    if (!esDireccion && /\s(y|e|esq\.?|esquina)\s/i.test(` ${q} `)) {
-      setMensaje(MENSAJES.esquina);
-      return;
-    }
-
-    startTransition(async () => {
-      try {
-        await (esDireccion ? buscarPorDireccion(q) : buscarPorLocalidad(q));
-      } catch {
-        // Sin conexión o con el servidor caído: que quede un mensaje y no la página de error.
-        setMensaje(MENSAJES.servicio);
-      }
-    });
-  }
-
-  async function buscarPorLocalidad(q: string) {
-    const resultado = await buscarLocalidad(q);
-    if (!resultado.ok) {
-      setMensaje(
-        resultado.error === "partido"
-          ? `En ${resultado.partido} el envío cambia según dónde sea. Escribí tu barrio o localidad (por ejemplo, ${resultado.ejemplo}) o tu dirección con calle y número.`
-          : MENSAJES.sinCoincidencia,
-      );
-      return;
-    }
-    const items = resultado.opciones.flatMap(opcionDeLocalidad);
-    if (items.length === 1) elegir(items[0].seleccion, "localidad");
-    else setOpciones({ titulo: "¿Cuál es la tuya?", items, esDireccion: false });
-  }
-
-  async function buscarPorDireccion(q: string) {
-    const resultado = await buscarDireccion(q);
-    if (!resultado.ok) {
-      setMensaje(
-        resultado.error === "sin_altura" ? MENSAJES.sinAltura : resultado.error === "servicio" ? MENSAJES.servicio : MENSAJES.noEncontrada,
-      );
-      return;
-    }
-    const items = resultado.candidatos.map(opcionDeCandidato);
-    // Con un aviso, la única opción puede no ser la que buscaba: que la confirme.
-    if (items.length === 1 && !resultado.aviso) elegir(items[0].seleccion, "direccion");
-    else setOpciones({ titulo: tituloDeOpciones(resultado.aviso, items.length), items, esDireccion: true });
-  }
+  const { texto, setTexto, escribir, seleccion, opciones, mensaje, buscando, sugerencias, buscar, elegir, elegirOpcion, elegirSugerencia, ningunaDeEstas } =
+    useBuscadorEnvio();
 
   return (
     <div className="grid gap-8">
       <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_minmax(0,1fr)] lg:items-start lg:gap-10">
-        <form onSubmit={onSubmit} role="search" aria-label="Calcular el envío">
+        <form onSubmit={buscar} role="search" aria-label="Calcular el envío">
           <label htmlFor={inputId} className="mb-2 block font-heading text-lg font-bold">
             Escribí tu localidad o tu dirección
           </label>
@@ -213,10 +40,7 @@ export function EnvioCotizador({ localidades }: { localidades: LocalidadEnMapa[]
             <input
               id={inputId}
               value={texto}
-              onChange={(e) => {
-                setTexto(e.target.value);
-                if (seleccion || opciones || mensaje) limpiarResultado();
-              }}
+              onChange={(e) => escribir(e.target.value)}
               placeholder="Belgrano 450, Morón"
               aria-describedby={ayudaId}
               autoComplete="off"
@@ -249,61 +73,14 @@ export function EnvioCotizador({ localidades }: { localidades: LocalidadEnMapa[]
             <p className="mt-1.5">Si vivís en una esquina, poné una de las calles con la altura aproximada. No guardamos tu dirección.</p>
           </div>
 
-          {sugerencias.length > 0 && (
-            <ul className="mt-3 flex flex-wrap gap-2" aria-label="Localidades que coinciden">
-              {sugerencias.map((l) => (
-                <li key={l.slug}>
-                  <button
-                    type="button"
-                    onClick={() => {
-                      setTexto(l.nombre);
-                      elegir({ tipo: "envio", slug: l.slug }, "localidad");
-                    }}
-                    className="rounded-xl border-[1.5px] border-foreground/15 bg-background px-3 py-1.5 text-sm font-semibold hover:border-foreground/40"
-                  >
-                    {l.nombre} <span className="font-normal text-muted-foreground">· {precioEnvioTexto(l.zona)}</span>
-                  </button>
-                </li>
-              ))}
-            </ul>
-          )}
+          <Sugerencias localidades={sugerencias} onElegir={elegirSugerencia} />
         </form>
 
         <div aria-live="polite" className="min-w-0">
           {seleccion ? (
             <Resultado seleccion={seleccion} />
           ) : opciones ? (
-            <div className="rounded-3xl border-2 border-foreground/10 p-5">
-              <p className="mb-3 font-heading text-base font-bold">{opciones.titulo}</p>
-              <ul className="grid gap-2">
-                {opciones.items.map((o) => (
-                  <li key={o.clave}>
-                    <button
-                      type="button"
-                      onClick={() => elegir(o.seleccion, o.seleccion.direccion ? "direccion" : "localidad")}
-                      className="flex w-full flex-col items-start rounded-2xl bg-muted px-4 py-3 text-left hover:bg-muted/70"
-                    >
-                      <span className="font-bold">{o.titulo}</span>
-                      <span className="text-sm text-muted-foreground">{o.detalle}</span>
-                    </button>
-                  </li>
-                ))}
-                {opciones.esDireccion && (
-                  <li>
-                    <button
-                      type="button"
-                      onClick={() => {
-                        setOpciones(null);
-                        setMensaje(MENSAJES.ninguna);
-                      }}
-                      className="w-full rounded-2xl border-2 border-foreground/10 px-4 py-3 text-left font-bold hover:border-foreground/30"
-                    >
-                      Ninguna de estas
-                    </button>
-                  </li>
-                )}
-              </ul>
-            </div>
+            <ListaOpciones opciones={opciones} onElegir={elegirOpcion} onNinguna={ningunaDeEstas} />
           ) : mensaje ? (
             <div className="rounded-3xl border-2 border-foreground/10 p-5">
               <p className="mb-4 text-[15px] leading-relaxed">{mensaje}</p>

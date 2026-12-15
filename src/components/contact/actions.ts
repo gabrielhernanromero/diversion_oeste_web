@@ -2,6 +2,8 @@
 
 import { z } from "zod";
 import { resend } from "@/lib/resend";
+import { games as catalogo } from "@/lib/games";
+import { armarPresupuesto, envioDeZonaEscrita, presupuestoEnTexto } from "@/lib/presupuesto";
 import { buildWhatsAppLink, buildContactWhatsAppMessage } from "@/lib/whatsapp";
 
 const contactSchema = z.object({
@@ -42,6 +44,10 @@ export async function submitContactForm(
 
   const { name, phone, eventDate, zone, message, games } = parsed.data;
 
+  // Los precios salen del catálogo, no de lo que mande el formulario.
+  const elegidos = catalogo.filter((game) => games.includes(game.name));
+  const detalle = elegidos.length ? presupuestoEnTexto(armarPresupuesto(elegidos, envioDeZonaEscrita(zone))) : undefined;
+
   // El aviso por mail es un canal secundario para el dueño del negocio — si falla o no está
   // configurado, no le bloqueamos al cliente el camino a WhatsApp (el canal principal).
   const notifyTo = process.env.CONTACT_NOTIFICATION_EMAIL;
@@ -52,6 +58,7 @@ export async function submitContactForm(
       `Zona: ${zone}`,
       eventDate ? `Fecha del evento: ${eventDate}` : null,
       games.length ? `Juegos de interés: ${games.join(", ")}` : null,
+      detalle ? `\n${detalle.replaceAll("*", "")}` : null,
       "",
       message || "(sin mensaje adicional)",
     ].filter((line) => line !== null);
@@ -69,7 +76,7 @@ export async function submitContactForm(
   }
 
   const whatsappLink = buildWhatsAppLink(
-    buildContactWhatsAppMessage({ name, phone, zone, eventDate, games, message }),
+    buildContactWhatsAppMessage({ name, phone, zone, eventDate, games, detalle, message }),
   );
 
   return { success: true, whatsappLink };

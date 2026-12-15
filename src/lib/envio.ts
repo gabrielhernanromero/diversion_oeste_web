@@ -36,6 +36,12 @@ export const ZONAS: Record<ZonaId, Zona> = {
 
 export const ZONAS_EN_ORDEN: Zona[] = [ZONAS[0], ZONAS[1], ZONAS[2], ZONAS[3]];
 
+/**
+ * Juegos que no entran en el envío común: viajan en flete y su traslado se cotiza aparte (planilla
+ * del cliente). Si cambia, alcanza con vaciar esta lista y el texto de /zona-de-cobertura.
+ */
+export const JUEGOS_CON_FLETE: readonly string[] = ["pool"];
+
 /** Relleno en el mapa de las localidades sin precio fijo: gris, fuera de la escala de precios. */
 export const COLOR_POR_DISTANCIA = "#64748b";
 

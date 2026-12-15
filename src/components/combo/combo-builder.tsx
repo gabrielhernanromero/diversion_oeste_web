@@ -5,14 +5,16 @@ import Image from "next/image";
 import { Check } from "lucide-react";
 import { cn } from "@/lib/utils";
 import type { Game } from "@/lib/games";
-import { getDescuentoPorCantidad, calcularPrecioFinal, formatPrecio } from "@/lib/combo";
+import { getDescuentoPorCantidad, formatPrecio } from "@/lib/combo";
+import { armarPresupuesto } from "@/lib/presupuesto";
 import { trackEvent } from "@/lib/analytics";
 import { useBottomUiHeight } from "@/lib/bottom-ui";
 import { buildWhatsAppLink, comboWhatsAppMessage } from "@/lib/whatsapp";
 import { WhatsAppCtaButton } from "@/components/whatsapp/whatsapp-cta-button";
 import { WhatsAppLink } from "@/components/whatsapp/whatsapp-link";
 import { WhatsAppIcon } from "@/components/whatsapp/whatsapp-icon";
-import { SIN_CARGO_TEXTO } from "@/lib/envio";
+import { useEnvioElegido } from "@/components/envio/envio-elegido";
+import { PresupuestoEnvio } from "@/components/envio/presupuesto-envio";
 
 type ComboBuilderProps = {
   games: Game[];
@@ -29,12 +31,13 @@ function nextTierHint(cantidad: number, total: number): string {
 export function ComboBuilder({ games }: ComboBuilderProps) {
   const [selected, setSelected] = useState<string[]>([]);
   const barRef = useRef<HTMLDivElement>(null);
+  const envio = useEnvioElegido();
 
   const selectedGames = useMemo(() => games.filter((game) => selected.includes(game.slug)), [games, selected]);
   const cantidad = selectedGames.length;
-  const precioLista = selectedGames.reduce((sum, game) => sum + game.precio, 0);
-  const descuento = getDescuentoPorCantidad(cantidad);
-  const precioFinal = calcularPrecioFinal(precioLista, descuento);
+  const presupuesto = armarPresupuesto(selectedGames, envio);
+  const { precioLista, descuento, juegos: precioFinal, total } = presupuesto;
+  const mensaje = comboWhatsAppMessage(selectedGames, envio);
   const ahorro = precioLista - precioFinal;
   const names = selectedGames.map((game) => game.name);
   const hint = nextTierHint(cantidad, games.length);
@@ -142,11 +145,16 @@ export function ComboBuilder({ games }: ComboBuilderProps) {
             );
           })}
         </div>
-        {/* Espacio para que la barra fija del celular no tape las últimas tarjetas. */}
+        {cantidad > 0 && (
+          <section id="envio-combo" aria-label="Precio con envío" className="mt-6 scroll-mt-28 rounded-3xl bg-muted p-2 lg:hidden">
+            <PresupuestoEnvio presupuesto={presupuesto} />
+          </section>
+        )}
+        {/* Espacio para que la barra fija del celular no tape lo último. */}
         {cantidad > 0 && <div aria-hidden="true" className="h-24 lg:hidden" />}
       </div>
 
-      <div className="hidden rounded-3xl bg-foreground p-6 [--focus-ring:var(--color-brand-yellow)] text-background lg:sticky lg:top-28 lg:block">
+      <div className="hidden rounded-3xl bg-foreground p-6 [--focus-ring:var(--color-brand-yellow)] text-background lg:sticky lg:top-28 lg:block lg:max-h-[calc(100dvh-8rem)] lg:overflow-y-auto">
         {cantidad === 0 ? (
           <div className="flex flex-col gap-2">
             <p className="text-base font-medium text-background/85">Elegí al menos un juego para ver tu precio.</p>
@@ -178,15 +186,15 @@ export function ComboBuilder({ games }: ComboBuilderProps) {
                 ${formatPrecio(precioFinal)} <span className="text-base font-semibold text-background/70">/ 6 hs</span>
               </p>
               {ahorro > 0 && <p className="mt-1 text-sm font-semibold text-brand-yellow">Ahorrás ${formatPrecio(ahorro)}</p>}
-              <p className="mt-2 text-xs leading-relaxed text-background/70">Más el envío según tu localidad: sin cargo en {SIN_CARGO_TEXTO}.</p>
             </div>
+            <PresupuestoEnvio presupuesto={presupuesto} />
             <WhatsAppCtaButton
               location="combo"
               variant="default"
-              message={comboWhatsAppMessage(names, precioFinal, descuento)}
+              message={mensaje}
               games={names}
               value={precioFinal}
-              className="w-full justify-center"
+              className="w-full justify-center px-4"
             >
               Consultar combo por WhatsApp
             </WhatsAppCtaButton>
@@ -210,14 +218,26 @@ export function ComboBuilder({ games }: ComboBuilderProps) {
                 )}
               </p>
               <p className="font-heading text-2xl leading-tight font-extrabold text-primary">
-                ${formatPrecio(precioFinal)}
-                {descuento > 0 && (
-                  <span className="ml-2 text-sm font-medium text-background/60 line-through">${formatPrecio(precioLista)}</span>
+                ${formatPrecio(total?.monto ?? precioFinal)}
+                {descuento > 0 && !total && (
+                  <span className="ml-2 text-sm font-medium text-background/60 line-through max-[389px]:hidden">${formatPrecio(precioLista)}</span>
                 )}
               </p>
+              <a href="#envio-combo" className="block truncate text-xs font-semibold text-background/85 underline underline-offset-2">
+                {/* Corto a propósito: comparte el renglón con el botón y no tiene que cortarse. */}
+                {!envio
+                  ? "+ envío: calculalo"
+                  : !total
+                    ? "+ envío a cotizar"
+                    : presupuesto.fleteAparte
+                      ? "Con envío, sin el flete"
+                      : envio.estimado
+                        ? "Con envío estimado"
+                        : "Con envío incluido"}
+              </a>
             </div>
             <WhatsAppLink
-              href={buildWhatsAppLink(comboWhatsAppMessage(names, precioFinal, descuento))}
+              href={buildWhatsAppLink(mensaje)}
               location="combo_bar"
               games={names}
               value={precioFinal}

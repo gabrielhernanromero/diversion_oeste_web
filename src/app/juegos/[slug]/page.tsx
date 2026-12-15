@@ -4,14 +4,12 @@ import type { Metadata } from "next";
 import { ArrowLeft, Check, Ruler } from "lucide-react";
 import { EVENT_TYPES, games, getGameBySlug } from "@/lib/games";
 import { getFaqsForGame } from "@/lib/faqs";
+import { GamePrecio } from "@/components/games/game-precio";
 import { GameThumb } from "@/components/games/game-thumb";
-import { WhatsAppCtaButton } from "@/components/whatsapp/whatsapp-cta-button";
 import { JsonLd } from "@/components/seo/json-ld";
 import { FaqAccordion } from "@/components/faq/faq-accordion";
 import { GamesGrid } from "@/components/games/games-grid";
 import { gameJsonLd } from "@/lib/seo";
-import { formatPrecio } from "@/lib/combo";
-import { gameWhatsAppMessage } from "@/lib/whatsapp";
 
 export const dynamicParams = false;
 
@@ -93,19 +91,7 @@ export default async function GameDetailPage({
               <Ruler className="size-4" />
               Medidas: {game.measurements}
             </p>
-            <div className="flex flex-wrap items-center gap-4">
-              <span className="rounded-full bg-brand-yellow px-4.5 py-2 text-sm font-bold text-foreground">
-                ${formatPrecio(game.precio)} / 6 hs
-              </span>
-              <WhatsAppCtaButton
-                location="game_page"
-                message={gameWhatsAppMessage(game)}
-                games={[game.name]}
-                value={game.precio}
-              >
-                Consultar disponibilidad
-              </WhatsAppCtaButton>
-            </div>
+            <GamePrecio juego={{ slug: game.slug, name: game.name, precio: game.precio }} />
             <p className="mt-3 text-xs text-muted-foreground">
               Precio de referencia por 6 horas de alquiler. ¿Necesitás extender el horario? Lo coordinamos por
               WhatsApp.

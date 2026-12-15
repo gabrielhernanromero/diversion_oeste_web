@@ -22,13 +22,13 @@ export default function ArmarComboPage() {
       <section className="mx-auto max-w-6xl px-4 pt-20 pb-14 sm:px-6 lg:px-12">
         <ComboBuilder games={games} />
         <p className="mt-10 max-w-2xl text-[15px] leading-relaxed text-muted-foreground">
-          El precio del combo no incluye el envío: es sin cargo en {SIN_CARGO_TEXTO}, y al resto de Zona Oeste tiene un
-          precio fijo según la localidad.{" "}
+          El precio del combo es por el alquiler. El envío se suma aparte: es sin cargo en {SIN_CARGO_TEXTO}, y al resto
+          de Zona Oeste tiene un precio fijo según la localidad.{" "}
           <Link
             href="/zona-de-cobertura#envio"
             className="font-bold text-foreground underline decoration-foreground/30 decoration-2 underline-offset-4 hover:decoration-foreground"
           >
-            Calculá el envío a tu casa
+            Ver el mapa con los precios del envío
           </Link>
         </p>
       </section>

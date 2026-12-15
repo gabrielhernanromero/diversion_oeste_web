@@ -1,4 +1,4 @@
-import { formatPrecio } from "@/lib/combo";
+import { armarPresupuesto, presupuestoEnTexto, type EnvioElegido, type JuegoPresupuestado } from "@/lib/presupuesto";
 
 // TODO por cliente: reemplazar por el número real de WhatsApp Business antes de lanzar (negocio nuevo, todavía sin número).
 const DEFAULT_WHATSAPP_NUMBER = "5491100000000";
@@ -16,18 +16,25 @@ export function buildWhatsAppLink(message: string): string {
 // los complete en el mismo chat, sin pasar por un formulario antes.
 const PEDIDO_DE_DATOS = "\n\nFecha del evento: \nZona / localidad: ";
 
+/** Con el envío ya calculado sabemos la localidad: solo falta la fecha. */
+function pedidoDeDatos(envio: EnvioElegido | null): string {
+  return envio ? "\n\nFecha del evento: " : PEDIDO_DE_DATOS;
+}
+
 export function generalWhatsAppMessage(): string {
   return `¡Hola! Quiero consultar por el alquiler de juegos para mi evento.${PEDIDO_DE_DATOS}`;
 }
 
-export function gameWhatsAppMessage(game: { name: string; precio: number }): string {
-  return `¡Hola! Quiero consultar disponibilidad de ${game.name} ($${formatPrecio(game.precio)} por 6 hs).${PEDIDO_DE_DATOS}`;
+// Los dos llevan por separado cuánto es de juegos y cuánto de envío (ver lib/presupuesto.ts).
+export function gameWhatsAppMessage(game: JuegoPresupuestado, envio: EnvioElegido | null = null): string {
+  const detalle = presupuestoEnTexto(armarPresupuesto([game], envio));
+  return `¡Hola! Quiero consultar disponibilidad de ${game.name}.\n\n${detalle}${pedidoDeDatos(envio)}`;
 }
 
-export function comboWhatsAppMessage(gameNames: string[], precioFinal: number, descuento: number): string {
-  const lista = gameNames.map((name) => `• ${name}`).join("\n");
-  const precio = `$${formatPrecio(precioFinal)} por 6 hs${descuento > 0 ? ` (con ${descuento}% de descuento)` : ""}`;
-  return `¡Hola! Armé este combo en la web:\n${lista}\nPrecio: ${precio}.${PEDIDO_DE_DATOS}`;
+export function comboWhatsAppMessage(juegos: JuegoPresupuestado[], envio: EnvioElegido | null = null): string {
+  const lista = juegos.map((juego) => `• ${juego.name}`).join("\n");
+  const detalle = presupuestoEnTexto(armarPresupuesto(juegos, envio));
+  return `¡Hola! Armé este combo en la web:\n${lista}\n\n${detalle}${pedidoDeDatos(envio)}`;
 }
 
 export function coverageWhatsAppMessage(): string {
@@ -55,6 +62,8 @@ export type ContactWhatsAppData = {
   zone: string;
   eventDate?: string;
   games: string[];
+  /** Cuánto es de juegos y cuánto de envío, si eligió algún juego. */
+  detalle?: string;
   message?: string;
 };
 
@@ -65,7 +74,8 @@ export function buildContactWhatsAppMessage(data: ContactWhatsAppData): string {
     `Zona: ${data.zone}`,
     data.eventDate ? `Fecha del evento: ${data.eventDate}` : null,
     data.games.length ? `Juegos de interés: ${data.games.join(", ")}` : null,
-    data.message ? `Mensaje: ${data.message}` : null,
+    data.detalle ? `\n${data.detalle}` : null,
+    data.message ? `\nMensaje: ${data.message}` : null,
   ].filter((line): line is string => line !== null);
   return lines.join("\n");
 }
