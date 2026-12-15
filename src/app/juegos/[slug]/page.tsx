@@ -28,7 +28,7 @@ export async function generateMetadata({
   const game = getGameBySlug(slug);
   if (!game) return {};
   const title = `Alquiler de ${game.name} en Zona Oeste`;
-  const description = `Alquiler de ${game.name} para cumpleaños, fiestas y eventos en Zona Oeste del GBA. ${game.desc} Medidas: ${game.measurements}. Entrega y armado incluidos.`;
+  const description = `Alquiler de ${game.name} para cumpleaños, fiestas y eventos en Zona Oeste del GBA. ${game.desc} Medidas: ${game.measurements}. Armado incluido.`;
   const path = `/juegos/${game.slug}`;
   return {
     title,
@@ -51,7 +51,7 @@ export default async function GameDetailPage({
   const gameFaqs = getFaqsForGame(game.slug);
   const otherGames = games.filter((g) => g.slug !== game.slug).slice(0, 3);
   const included = [
-    "Entrega, armado y retiro con vehículo propio",
+    "Armado y desarmado. El envío va aparte, según tu localidad",
     "6 horas de alquiler, con opción de sumar horas",
     "Reserva con seña del 50%, el resto el día del evento",
     game.category === "Exterior"

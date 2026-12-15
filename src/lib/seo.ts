@@ -97,7 +97,7 @@ export function gameJsonLd(game: Game) {
         "@id": absoluteUrl(`/juegos/${game.slug}#service`),
         name: `Alquiler de ${game.name}`,
         serviceType: "Alquiler de juegos para fiestas y eventos",
-        description: `${game.desc} Medidas: ${game.measurements}. Alquiler por 6 horas con entrega, armado y retiro.`,
+        description: `${game.desc} Medidas: ${game.measurements}. Alquiler por 6 horas con armado y desarmado incluidos.`,
         image: absoluteUrl(game.image),
         url: absoluteUrl(`/juegos/${game.slug}`),
         provider: { "@id": absoluteUrl("/#business") },

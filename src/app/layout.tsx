@@ -24,7 +24,7 @@ const body = Work_Sans({
 });
 
 const DESCRIPTION =
-  "Alquiler de juegos para fiestas en Zona Oeste (GBA): castillo inflable, metegol, pool, beer pong, yenga gigante y tejo. Cumpleaños, fiestas de 15, empresas y kermeses. Entrega y armado incluidos.";
+  "Alquiler de juegos para fiestas en Zona Oeste (GBA): castillo inflable, metegol, pool, beer pong, yenga gigante y tejo. Cumpleaños, fiestas de 15, empresas y kermeses. Armado incluido.";
 
 export const metadata: Metadata = {
   metadataBase: new URL(SITE_URL),
