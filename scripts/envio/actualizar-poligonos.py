@@ -19,7 +19,10 @@ IDS = {"moron":2014607,"castelar":2014610,"haedo":2014589,"villa-luzuriaga":1748
 "isidro-casanova":1747769,"villa-tesei":2547897,"el-palomar":2014634,"libertad":2544821,"san-antonio-de-padua":2539283,"villa-sarmiento":2014621,
 "san-justo":1748245,"ramos-mejia":1748197,"parque-leloir":19462737,"ciudadela":2432988,"merlo":2539434,"ciudad-jardin":2442850,
 "hurlingham":2547949,"lomas-del-mirador":1714693,"caseros":2442878,"william-morris":2547886,"liniers":2222235,"laferrere":1747721,
-"aldo-bonzi":1751026,"villa-bosch":2435787,"paso-del-rey":2461388}
+"aldo-bonzi":1751026,"villa-bosch":2435787,"paso-del-rey":2461388,"villa-udaondo":2547568,"martin-coronado":2442769}
+
+# Etiquetas ubicadas a mano [lon, lat], para que no se pisen con la de la localidad de al lado.
+ETIQUETAS = {"villa-udaondo": [-58.70984, -34.61325], "martin-coronado": [-58.60222, -34.58677], "villa-bosch": [-58.57473, -34.57836]}
 
 LAT0 = -34.67
 KX = 111320 * math.cos(math.radians(LAT0)); KY = 110540
@@ -71,7 +74,7 @@ def main():
         if not r:
             raise SystemExit(f"Nominatim no devolvió {slug} (R{osm_id})")
         g = {"type": r["geojson"]["type"], "coordinates": redondear(r["geojson"]["coordinates"])}
-        etiqueta, _ = label_point(g)
+        etiqueta = ETIQUETAS.get(slug) or label_point(g)[0]
         out[slug] = {"etiqueta": etiqueta, "geometria": g}
     json.dump(out, open(SALIDA, "w"), separators=(",", ":"), ensure_ascii=False)
     print(f"{len(out)} localidades -> {SALIDA}")

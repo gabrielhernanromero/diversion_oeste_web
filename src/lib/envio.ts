@@ -36,6 +36,29 @@ export const ZONAS: Record<ZonaId, Zona> = {
 
 export const ZONAS_EN_ORDEN: Zona[] = [ZONAS[0], ZONAS[1], ZONAS[2], ZONAS[3]];
 
+/** Relleno en el mapa de las localidades sin precio fijo: gris, fuera de la escala de precios. */
+export const COLOR_POR_DISTANCIA = "#64748b";
+
+/**
+ * Envío de una dirección que no está en ninguna localidad con precio fijo (fórmula de la planilla
+ * del cliente): dentro de las zonas se usa el mismo precio que el resto, y más lejos se cobra por
+ * km lo que pasa de la zona sin cargo, redondeado para arriba.
+ */
+export const TARIFA_POR_DISTANCIA = { porKm: 3000, redondeo: 5000 } as const;
+
+/** Hasta dónde llega cada zona (0 a 3) y, último, hasta dónde se estima. Salen de ENVIO_LIMITES_KM. */
+export type LimitesKm = readonly [number, number, number, number, number];
+
+/** Precio en pesos, o null si queda más lejos que el tope y hay que cotizarlo a mano. */
+export function precioPorDistancia(km: number, limites: LimitesKm): number | null {
+  const tope = limites[4];
+  if (km > tope) return null;
+  const zona = limites.slice(0, 4).findIndex((limite) => km <= limite);
+  if (zona !== -1) return ZONAS[zona as ZonaId].precio;
+  const { porKm, redondeo } = TARIFA_POR_DISTANCIA;
+  return Math.ceil(((km - limites[0]) * porKm) / redondeo) * redondeo;
+}
+
 export type LocalidadEnvio = {
   slug: string;
   nombre: string;
@@ -106,15 +129,50 @@ export const LOCALIDADES_ENVIO: LocalidadEnvio[] = [
   },
   { slug: "aldo-bonzi", nombre: "Aldo Bonzi", partido: "La Matanza", zona: 3 },
   { slug: "villa-bosch", nombre: "Villa Bosch", partido: "Tres de Febrero", zona: 3 },
+  {
+    slug: "martin-coronado",
+    nombre: "Martín Coronado",
+    nombreCorto: "M. Coronado",
+    partido: "Tres de Febrero",
+    zona: 3,
+    alias: ["coronado"],
+  },
   { slug: "paso-del-rey", nombre: "Paso del Rey", partido: "Moreno", zona: 3 },
 ];
 
-/** Localidades donde trabajan pero que quedan fuera de las zonas con precio fijo: el envío se cotiza. */
-export const LOCALIDADES_A_CONSULTAR: { nombre: string; partido: string; alias?: string[] }[] = [
-  { nombre: "Ciudad Evita", partido: "La Matanza", alias: ["evita"] },
-  { nombre: "Tapiales", partido: "La Matanza" },
-  { nombre: "Moreno", partido: "Moreno" },
-  { nombre: "Pontevedra", partido: "Merlo" },
+export type LocalidadSegunDireccion = Omit<LocalidadEnvio, "zona">;
+
+/**
+ * Localidades del mapa que quedan a caballo de dos zonas: no tienen un precio único, depende de la
+ * dirección. Tienen polígono, como las de precio fijo.
+ */
+export const LOCALIDADES_SEGUN_DIRECCION: LocalidadSegunDireccion[] = [
+  {
+    slug: "villa-udaondo",
+    nombre: "Villa Udaondo",
+    nombreCorto: "V. Udaondo",
+    partido: "Ituzaingó",
+    alias: ["udaondo", "gobernador udaondo"],
+  },
+];
+
+/**
+ * Localidades donde trabajan, más allá de las zonas con precio fijo. `precioEstimado` es la tarifa
+ * por distancia hasta el centro, con lo que midió el cliente; con una dirección se calcula en el
+ * momento. El resto del GBA está en src/data/gba-localidades.json.
+ */
+export const LOCALIDADES_POR_DISTANCIA: {
+  nombre: string;
+  partido: string;
+  precioEstimado?: number;
+  /** [lon, lat], si no tiene precioEstimado. */
+  centro?: [number, number];
+  alias?: string[];
+}[] = [
+  { nombre: "Ciudad Evita", partido: "La Matanza", precioEstimado: 40000, alias: ["evita"] },
+  { nombre: "Tapiales", partido: "La Matanza", precioEstimado: 45000 },
+  { nombre: "Moreno", partido: "Moreno", precioEstimado: 45000 },
+  { nombre: "Pontevedra", partido: "Merlo", centro: [-58.7013, -34.7503] },
 ];
 
 export const LOCALIDADES_SIN_CARGO = LOCALIDADES_ENVIO.filter((l) => l.zona === 0);
@@ -130,9 +188,16 @@ export function getLocalidadEnvio(slug: string): LocalidadEnvio | undefined {
   return LOCALIDADES_ENVIO.find((l) => l.slug === slug);
 }
 
+export function getLocalidadSegunDireccion(slug: string): LocalidadSegunDireccion | undefined {
+  return LOCALIDADES_SEGUN_DIRECCION.find((l) => l.slug === slug);
+}
+
 /** "Sin cargo" o "$20.000". */
 export function precioEnvioTexto(zona: ZonaId): string {
-  const { precio } = ZONAS[zona];
+  return precioTexto(ZONAS[zona].precio);
+}
+
+export function precioTexto(precio: number): string {
   return precio === 0 ? "Sin cargo" : `$${formatPrecio(precio)}`;
 }
 
@@ -157,39 +222,24 @@ export function normalizar(texto: string): string {
     .trim();
 }
 
-type CoincidenciaLocalidad =
-  | { tipo: "envio"; localidad: LocalidadEnvio }
-  | { tipo: "consultar"; nombre: string; partido: string };
-
-function nombresDe(l: { nombre: string; alias?: string[] }): string[] {
+/** Todas las formas de escribir un lugar, ya normalizadas. */
+export function nombresDe(l: { nombre: string; alias?: readonly string[] }): string[] {
   return [normalizar(l.nombre), ...(l.alias ?? []).map(normalizar)];
 }
 
-/**
- * Localidades cuyo nombre (o alias) empieza con lo escrito o aparece dentro del texto.
- * Sirve tanto para sugerir mientras se escribe ("ram" → Ramos Mejía) como para detectar la
- * localidad en una dirección completa ("Belgrano 450, Castelar").
- */
-export function buscarLocalidades(texto: string): CoincidenciaLocalidad[] {
+/** Localidad con precio fijo escrita tal cual ("ramos mejia", "Padua"). */
+export function localidadExacta(texto: string): LocalidadEnvio | undefined {
+  const q = normalizar(texto);
+  return LOCALIDADES_ENVIO.find((l) => nombresDe(l).includes(q));
+}
+
+/** Localidades con precio fijo para sugerir mientras se escribe ("ram" → Ramos Mejía). */
+export function sugerirLocalidades(texto: string): LocalidadEnvio[] {
   const q = normalizar(texto);
   if (q.length < 2) return [];
-  const contiene = (nombre: string) => ` ${q} `.includes(` ${nombre} `);
-  const empieza = (nombre: string) => nombre.startsWith(q) || nombre.split(" ").some((parte) => parte.startsWith(q));
-
-  const resultados: { c: CoincidenciaLocalidad; puntaje: number }[] = [];
-  for (const localidad of LOCALIDADES_ENVIO) {
-    const nombres = nombresDe(localidad);
-    if (nombres.some((n) => n === q)) resultados.push({ c: { tipo: "envio", localidad }, puntaje: 3 });
-    else if (nombres.some(contiene)) resultados.push({ c: { tipo: "envio", localidad }, puntaje: 2 });
-    else if (nombres.some(empieza)) resultados.push({ c: { tipo: "envio", localidad }, puntaje: 1 });
-  }
-  for (const l of LOCALIDADES_A_CONSULTAR) {
-    const nombres = nombresDe(l);
-    const puntaje = nombres.some((n) => n === q) ? 3 : nombres.some(contiene) ? 2 : nombres.some(empieza) ? 1 : 0;
-    if (puntaje) resultados.push({ c: { tipo: "consultar", nombre: l.nombre, partido: l.partido }, puntaje });
-  }
-  // Ganan las coincidencias más fuertes: si escribió "Merlo" exacto no le sugerimos también
-  // "Ramos Mejía" por empezar parecido.
-  const max = Math.max(0, ...resultados.map((r) => r.puntaje));
-  return resultados.filter((r) => r.puntaje === max).map((r) => r.c);
+  const exacta = localidadExacta(q);
+  if (exacta) return [exacta];
+  return LOCALIDADES_ENVIO.filter((l) =>
+    nombresDe(l).some((n) => n.startsWith(q) || n.split(" ").some((parte) => parte.startsWith(q))),
+  );
 }

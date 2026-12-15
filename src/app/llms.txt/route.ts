@@ -26,7 +26,7 @@ export function GET() {
     `- Cobertura: toda la Zona Oeste, Ciudad de Buenos Aires y Gran Buenos Aires`,
     `- Localidades habituales: ${COVERAGE_GROUPS.map((g) => `${g.nombre} (${g.localities.join(", ")})`).join("; ")}`,
     "- Modalidad: alquiler por 6 horas con armado y desarmado incluidos; reserva con seña del 50% por WhatsApp",
-    `- Envío (llevar y retirar los juegos, precio fijo por evento): ${ZONAS_EN_ORDEN.map((z) => `${precioEnvioTexto(z.id).toLowerCase()} en ${listaConY(localidadesDeZona(z.id).map((l) => l.nombre))}`).join("; ")}. Más lejos, en Capital Federal y en el resto del GBA, el envío se cotiza. Calculadora por dirección: ${SITE_URL}/zona-de-cobertura#envio`,
+    `- Envío (llevar y retirar los juegos, precio fijo por evento): ${ZONAS_EN_ORDEN.map((z) => `${precioEnvioTexto(z.id).toLowerCase()} en ${listaConY(localidadesDeZona(z.id).map((l) => l.nombre))}`).join("; ")}. Más lejos, en Capital Federal y en el resto del GBA, el envío depende de la distancia: la calculadora da un precio estimado que se confirma por WhatsApp. Calculadora por dirección: ${SITE_URL}/zona-de-cobertura#envio`,
     "- Combos: descuento por cantidad de juegos, de 12% (2 juegos) hasta 30% (6 juegos)",
     `- Precios de referencia por 6 horas: ${games.map((g) => `${g.name} $${formatPrecio(g.precio)}`).join(", ")} (pesos argentinos)`,
     "",

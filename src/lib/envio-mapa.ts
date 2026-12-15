@@ -21,6 +21,11 @@ function mercatorY(lat: number): number {
   return Math.log(Math.tan(Math.PI / 4 + rad / 2));
 }
 
+/** Si el punto [lon, lat] entra en el encuadre del mapa. */
+export function dentroDelMapa(lon: number, lat: number): boolean {
+  return lon > MAPA.oeste && lon < MAPA.este && lat > MAPA.sur && lat < MAPA.norte;
+}
+
 /** Coordenadas [lon, lat] → píxeles dentro de la imagen del mapa. */
 export function proyectar(lon: number, lat: number): [number, number] {
   const x = ((lon - MAPA.oeste) / (MAPA.este - MAPA.oeste)) * MAPA.ancho;

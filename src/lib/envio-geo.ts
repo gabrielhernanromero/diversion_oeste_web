@@ -2,7 +2,7 @@ import poligonosData from "@/data/envio-poligonos.json";
 import { proyectar } from "@/lib/envio-mapa";
 
 /**
- * Geometría de las localidades con envío fijo y proyección al mapa de /zona-de-cobertura.
+ * Geometría de las localidades del mapa y proyección al mapa de /zona-de-cobertura.
  *
  * Los límites de cada localidad salen de OpenStreetMap (© colaboradores de OpenStreetMap,
  * licencia ODbL), simplificados a unos 3 m. La imagen de fondo (public/mapa/zona-oeste.webp) es
@@ -15,6 +15,22 @@ type Geometria = { type: "Polygon"; coordinates: Anillo[] } | { type: "MultiPoly
 type PoligonoLocalidad = { etiqueta: [number, number]; geometria: Geometria };
 
 const POLIGONOS = poligonosData as unknown as Record<string, PoligonoLocalidad>;
+
+// De la más grande a la más chica. Parque Leloir queda dentro de Villa Udaondo: en el mapa se dibuja
+// encima, y al ubicar un punto gana la más chica que lo contiene.
+const DE_MAYOR_A_MENOR = Object.entries(POLIGONOS).sort(([, a], [, b]) => superficie(b.geometria) - superficie(a.geometria));
+const DE_MENOR_A_MAYOR = [...DE_MAYOR_A_MENOR].reverse();
+
+/** Superficie en grados cuadrados: solo sirve para comparar localidades entre sí. */
+function superficie(g: Geometria): number {
+  return poligonosDe(g).reduce((total, [exterior]) => {
+    const doble = exterior.reduce((suma, [x, y], i) => {
+      const [x0, y0] = exterior[(i || exterior.length) - 1];
+      return suma + x0 * y - x * y0;
+    }, 0);
+    return total + Math.abs(doble) / 2;
+  }, 0);
+}
 
 function poligonosDe(g: Geometria): Anillo[][] {
   return g.type === "MultiPolygon" ? g.coordinates : [g.coordinates];
@@ -61,16 +77,16 @@ function distanciaABorde(lon: number, lat: number, g: Geometria): number {
 }
 
 /**
- * Slug de la localidad con envío fijo que contiene el punto, o null si cae fuera de todas.
+ * Slug de la localidad del mapa que contiene el punto, o null si cae fuera de todas.
  * Si cae justo en una rendija entre dos polígonos simplificados (o sobre la calle que hace de
  * límite), se toma la localidad más cercana a menos de 60 m.
  */
 export function localidadEnPunto(lon: number, lat: number): string | null {
-  for (const [slug, { geometria }] of Object.entries(POLIGONOS)) {
+  for (const [slug, { geometria }] of DE_MENOR_A_MAYOR) {
     if (dentroDe(lon, lat, geometria)) return slug;
   }
   let mejor: { slug: string; d: number } | null = null;
-  for (const [slug, { geometria }] of Object.entries(POLIGONOS)) {
+  for (const [slug, { geometria }] of DE_MENOR_A_MAYOR) {
     const d = distanciaABorde(lon, lat, geometria);
     if (d < 60 && (!mejor || d < mejor.d)) mejor = { slug, d };
   }
@@ -79,14 +95,27 @@ export function localidadEnPunto(lon: number, lat: number): string | null {
 
 export type LocalidadEnMapa = { slug: string; path: string; etiqueta: [number, number] };
 
-/** Path SVG (en píxeles de la imagen) y punto de etiqueta de cada localidad con polígono. */
+function pathDe(g: Geometria): string {
+  return poligonosDe(g)
+    .flatMap((poligono) => poligono.map((anillo) => `M${anillo.map(([lon, lat]) => proyectar(lon, lat).join(" ")).join("L")}Z`))
+    .join("");
+}
+
+/**
+ * Path SVG (en píxeles de la imagen, para dibujar con fill-rule evenodd) y punto de etiqueta de cada
+ * localidad con polígono. A la que contiene a otra se le suma el contorno de la de adentro: con
+ * evenodd queda calada, y los dos colores no se mezclan.
+ */
 export function localidadesEnMapa(): LocalidadEnMapa[] {
-  return Object.entries(POLIGONOS).map(([slug, { etiqueta, geometria }]) => {
-    const path = poligonosDe(geometria)
-      .flatMap((poligono) =>
-        poligono.map((anillo) => `M${anillo.map(([lon, lat]) => proyectar(lon, lat).join(" ")).join("L")}Z`),
-      )
-      .join("");
+  return DE_MAYOR_A_MENOR.map(([slug, { etiqueta, geometria }], i) => {
+    const adentro = DE_MAYOR_A_MENOR.slice(i + 1).filter(([, otra]) => {
+      const [lon, lat] = poligonosDe(otra.geometria)[0][0].reduce(
+        ([x, y], [px, py], _, { length }) => [x + px / length, y + py / length],
+        [0, 0],
+      );
+      return dentroDe(lon, lat, geometria);
+    });
+    const path = [geometria, ...adentro.map(([, otra]) => otra.geometria)].map(pathDe).join("");
     return { slug, path, etiqueta: proyectar(etiqueta[0], etiqueta[1]) };
   });
 }

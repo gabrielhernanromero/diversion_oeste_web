@@ -39,8 +39,9 @@ export function trackWhatsAppClick(params: { location: WhatsAppLocation; games?:
 
 /**
  * Cotización de envío mostrada en la calculadora. Manda la localidad y la zona (nunca la
- * dirección) para ver desde dónde consulta la gente y cuánto pesa cada zona.
+ * dirección) para ver desde dónde consulta la gente y cuánto pesa cada zona. "estimado" es un precio
+ * por distancia; "consultar", que la web no pudo dar ninguno.
  */
-export function trackShippingQuote(params: { locality: string; zone: number | "consultar"; method: "localidad" | "direccion" | "mapa" }) {
+export function trackShippingQuote(params: { locality: string; zone: number | "estimado" | "consultar"; method: "localidad" | "direccion" | "mapa" }) {
   trackEvent("shipping_quote", { locality: params.locality, zone: String(params.zone), method: params.method });
 }

@@ -6,7 +6,8 @@ import { WhatsAppLink } from "@/components/whatsapp/whatsapp-link";
 import { EnvioCotizador } from "@/components/envio/envio-cotizador";
 import { JsonLd } from "@/components/seo/json-ld";
 import {
-  LOCALIDADES_A_CONSULTAR,
+  LOCALIDADES_POR_DISTANCIA,
+  LOCALIDADES_SEGUN_DIRECCION,
   SIN_CARGO_TEXTO,
   ZONAS_EN_ORDEN,
   listaConY,
@@ -97,17 +98,22 @@ export default function ZonaDeCoberturaPage() {
 
           <div className="mt-12 grid gap-8 rounded-3xl bg-muted p-6 sm:p-8 lg:grid-cols-2 lg:gap-12">
             <div>
-              <h3 className="mb-2 font-heading text-xl font-bold">Más lejos: te cotizamos el envío</h3>
+              <h3 className="mb-2 font-heading text-xl font-bold">Más lejos: depende de la distancia</h3>
               <p className="mb-4 text-[15px] leading-relaxed text-muted-foreground">
-                También llegamos a {listaConY(LOCALIDADES_A_CONSULTAR.map((l) => l.nombre))}, al resto de Capital Federal
-                y al Gran Buenos Aires. Ahí el envío se cotiza según la distancia a tu evento.
+                También llegamos a {listaConY(LOCALIDADES_POR_DISTANCIA.map((l) => l.nombre))}, al resto de Capital Federal
+                y al Gran Buenos Aires. Escribí tu localidad o tu dirección en la{" "}
+                <a href="#envio" className="font-semibold text-foreground underline underline-offset-4">
+                  calculadora
+                </a>{" "}
+                y te damos un precio estimado. En {listaConY(LOCALIDADES_SEGUN_DIRECCION.map((l) => l.nombre))} el precio
+                también depende de tu dirección.
               </p>
               <WhatsAppLink
                 href={buildWhatsAppLink(coverageWhatsAppMessage())}
                 location="coverage"
                 className="font-bold text-primary-deep underline decoration-2 underline-offset-4 hover:decoration-primary"
               >
-                Pedí tu cotización por WhatsApp
+                Consultanos por WhatsApp
               </WhatsAppLink>
             </div>
             <div>

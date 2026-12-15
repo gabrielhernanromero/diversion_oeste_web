@@ -58,13 +58,13 @@ export const faqs: Faq[] = [
     question: "¿Cuánto cuesta el envío?",
     answer: `El envío es sin cargo en ${SIN_CARGO_TEXTO}. Al resto de Zona Oeste llegamos con un precio fijo por evento según la localidad: ${[1, 2, 3]
       .map((zona) => `${precioEnvioTexto(zona as ZonaId)} en ${listaConY(localidadesDeZona(zona as ZonaId).map((l) => l.nombre))}`)
-      .join("; ")}. Es el mismo precio si alquilás un juego o varios, y cubre llevar y retirar los juegos; el armado y desarmado ya están incluidos en el precio de cada juego. Podés calcular el tuyo con tu dirección en la página de zona de cobertura.`,
+      .join("; ")}. Es el mismo precio si alquilás un juego o varios, y cubre llevar y retirar los juegos; el armado y desarmado ya están incluidos en el precio de cada juego. Más lejos, en Capital Federal y en el resto del Gran Buenos Aires depende de la distancia. Podés calcular el tuyo con tu dirección en la página de zona de cobertura.`,
     showOn: "all",
   },
   {
     question: "¿Hasta dónde llegan?",
     answer:
-      "Somos de zona oeste y ahí tenemos la mayoría de nuestros eventos, pero llegamos a toda Capital Federal y el Gran Buenos Aires. Más allá de las zonas con precio fijo, el envío se cotiza según la distancia a tu evento.",
+      "Somos de zona oeste y ahí tenemos la mayoría de nuestros eventos, pero llegamos a toda Capital Federal y el Gran Buenos Aires. Más allá de las zonas con precio fijo, el envío depende de la distancia a tu evento: la calculadora de la página de zona de cobertura te da un precio estimado y te lo confirmamos por WhatsApp.",
     showOn: "all",
   },
 ];

@@ -37,11 +37,15 @@ export function coverageWhatsAppMessage(): string {
 /**
  * Consulta desde la calculadora de envío. Lleva la localidad y el precio que le mostró la web
  * (o que hay que cotizarlo), nunca la dirección exacta: esa la comparte la persona si quiere.
+ * `estimado` es para los precios por distancia, que el negocio confirma en el chat.
  */
-export function envioWhatsAppMessage(localidad: string, envio: string | null): string {
-  const detalle = envio
-    ? `Según la web, el envío ${envio === "Sin cargo" ? "es sin cargo" : `es de ${envio}`}.`
-    : "¿Me cotizan el envío?";
+export function envioWhatsAppMessage(localidad: string, envio: string | null, estimado = false): string {
+  const precio = envio === "Sin cargo" ? "es sin cargo" : `es de ${envio}`;
+  const detalle = !envio
+    ? "¿Me cotizan el envío?"
+    : estimado
+      ? `Según la web, el envío estimado ${precio}. ¿Me lo confirman?`
+      : `Según la web, el envío ${precio}.`;
   return `¡Hola! Quiero alquilar juegos para un evento en ${localidad}. ${detalle}\n\nFecha del evento: \nJuegos que me interesan: `;
 }
 

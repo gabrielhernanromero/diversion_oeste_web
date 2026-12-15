@@ -1,15 +1,30 @@
 # Zonas de envío: polígonos y mapa
 
-La calculadora de envío de `/zona-de-cobertura` usa tres piezas:
+La calculadora de envío de `/zona-de-cobertura` usa cuatro piezas:
 
 | Pieza | Archivo | Qué es |
 | --- | --- | --- |
 | Precios y localidades | `src/lib/envio.ts` | Zona de cada localidad y precio de cada zona. Es lo único que hay que tocar para cambiar un precio. |
 | Límites de cada localidad | `src/data/envio-poligonos.json` | Polígonos de OpenStreetMap (ODbL), simplificados a ~3 m, más el punto donde va la etiqueta. |
 | Mapa base | `public/mapa/zona-oeste.webp` | Imagen fija de OpenFreeMap (estilo Positron) sin nombres; el sitio dibuja encima las zonas y las etiquetas en SVG. |
+| Resto del GBA | `src/data/gba-localidades.json` | Localidades y barrios de CABA sin precio fijo, con su centro. Se regenera con `python3 scripts/envio/actualizar-localidades.py`. |
 
 La búsqueda por dirección usa la API Georef del Estado (`apis.datos.gob.ar/georef`), gratis y sin
 clave, desde una server action (`src/components/envio/actions.ts`).
+
+## Envío estimado por distancia
+
+Las direcciones que no caen en una localidad con precio fijo (Banfield, Villa Udaondo, Capital) se
+estiman por distancia en auto en `src/lib/envio-distancia.ts`. La ruta la calcula OpenRouteService; si
+falla o no hay clave, se aproxima con la línea recta. La tarifa está en `TARIFA_POR_DISTANCIA`
+(`src/lib/envio.ts`).
+
+Necesita tres variables de entorno, en `.env.local` y en Vercel: `ENVIO_BASE`, `ENVIO_LIMITES_KM` y
+`ORS_API_KEY` (formato en `.env.local.example`). **No van en el código ni en este README**: el repo es
+público y con esos datos se podría ubicar la base. Sin ellas la web ofrece cotizar por WhatsApp.
+
+Al navegador llega solo el precio, nunca la distancia. Atribución obligatoria (ya está bajo el mapa):
+© openrouteservice by HeiGIT | Data from OpenStreetMap.
 
 ## Cambiar un precio o mover una localidad de zona
 

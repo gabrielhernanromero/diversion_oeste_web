@@ -61,6 +61,11 @@ export default function PoliticaDePrivacidadPage() {
               <li>Google Analytics, para las estadísticas de uso del sitio (si aceptaste cookies)</li>
               <li>WhatsApp, al redirigirte para continuar la conversación con nosotros</li>
             </ul>
+            <p className="mt-2">
+              Si usás la calculadora de envío, la dirección que escribís se busca en Georef, el servicio de direcciones
+              del Estado argentino, y para estimar la distancia le mandamos a OpenRouteService un punto aproximado (a
+              unos 100 metros), sin la dirección ni ningún otro dato tuyo. No guardamos esa dirección.
+            </p>
           </section>
 
           <section>
