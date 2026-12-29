@@ -38,9 +38,15 @@ export default function PoliticaDePrivacidadPage() {
             </ul>
             <p>
               Además, usamos Google Analytics para entender cómo se usa el sitio (páginas visitadas, dispositivo,
-              origen del tráfico) mediante cookies, solo si aceptás el banner de cookies que aparece al ingresar.
-              Podés cambiar tu elección cuando quieras desde «Preferencias de cookies», al pie de cada página: si
-              retirás el consentimiento, dejamos de medir tu visita y borramos esas cookies de tu navegador.
+              origen del tráfico) y para saber qué anuncios de Google nos traen consultas, mediante cookies, solo si
+              aceptás el banner de cookies que aparece al ingresar. Podés cambiar tu elección cuando quieras desde
+              «Preferencias de cookies», al pie de cada página: si retirás el consentimiento, dejamos de medir tu
+              visita y borramos esas cookies de tu navegador.
+            </p>
+            <p className="mt-2">
+              Si llegaste desde un anuncio de Google y aceptaste cookies, Google Analytics le avisa a Google Ads que
+              esa visita terminó en una consulta (por ejemplo, que tocaste un botón de WhatsApp), sin tu nombre, tu
+              teléfono ni el texto de tu mensaje. No usamos estos datos para mostrarte publicidad personalizada.
             </p>
           </section>
 
@@ -59,6 +65,7 @@ export default function PoliticaDePrivacidadPage() {
             <ul className="list-disc pl-5">
               <li>Resend, para enviarnos por email el aviso de tu consulta</li>
               <li>Google Analytics, para las estadísticas de uso del sitio (si aceptaste cookies)</li>
+              <li>Google Ads, para saber qué anuncios generan consultas (si aceptaste cookies)</li>
               <li>WhatsApp, al redirigirte para continuar la conversación con nosotros</li>
             </ul>
             <p className="mt-2">

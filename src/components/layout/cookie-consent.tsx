@@ -73,7 +73,7 @@ export function CookieConsent() {
       className="fixed inset-x-3 bottom-3 z-50 flex items-center gap-3 rounded-2xl border border-foreground/10 bg-background p-3 pl-4 shadow-xl shadow-foreground/15 sm:inset-x-auto sm:bottom-5 sm:left-5 sm:max-w-md"
     >
       <p className="text-[13px] leading-snug text-foreground/80">
-        Usamos cookies de Google Analytics para medir visitas.{" "}
+        Usamos cookies de Google Analytics para medir visitas y anuncios.{" "}
         <a href="/politica-de-privacidad" className="font-semibold text-foreground underline underline-offset-2">
           Más info
         </a>
