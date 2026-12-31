@@ -5,6 +5,8 @@ import { Button } from "@/components/ui/button";
 import { ContactFormFields } from "./contact-form-fields";
 import { submitContactForm, type ContactFormState } from "./actions";
 import { trackEvent } from "@/lib/analytics";
+import { isAdVisit } from "@/lib/ad-visit";
+import { withAdVisitMark } from "@/lib/whatsapp";
 
 const initialState: ContactFormState = { success: false };
 
@@ -23,14 +25,16 @@ export function ContactForm() {
     setPending(true);
     const result = await submitContactForm(initialState, new FormData(form));
     setPending(false);
-    setState(result);
+    // Este link se abre por código, sin tocar un <a>: la marca de Google Ads va acá (ver ad-visit-mark.tsx).
+    const whatsappLink = result.whatsappLink && isAdVisit() ? withAdVisitMark(result.whatsappLink) : result.whatsappLink;
+    setState({ ...result, whatsappLink });
 
-    if (result.success && result.whatsappLink) {
+    if (result.success && whatsappLink) {
       trackEvent("generate_lead", { method: "contact_page" });
       if (whatsappTab) {
-        whatsappTab.location.href = result.whatsappLink;
+        whatsappTab.location.href = whatsappLink;
       } else {
-        window.location.href = result.whatsappLink;
+        window.location.href = whatsappLink;
       }
     } else {
       whatsappTab?.close();

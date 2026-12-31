@@ -11,6 +11,28 @@ export function buildWhatsAppLink(message: string): string {
   return `https://wa.me/${getWhatsAppNumber()}?text=${encodeURIComponent(message)}`;
 }
 
+/** Marca que ve el negocio en el chat cuando la consulta viene de una visita de Google Ads. */
+export const AD_VISIT_MARK = "· G";
+
+/**
+ * Agrega la marca al final de la primera línea del mensaje, no al final: los mensajes terminan
+ * en un dato para completar ("Fecha del evento: ") y WhatsApp deja el cursor al final del texto.
+ * Si el link ya la tiene, o no es de wa.me, lo devuelve igual.
+ */
+export function withAdVisitMark(link: string): string {
+  let url: URL;
+  try {
+    url = new URL(link);
+  } catch {
+    return link;
+  }
+  if (url.hostname !== "wa.me") return link;
+  const [first, ...rest] = (url.searchParams.get("text") ?? "").split("\n");
+  if (first.endsWith(AD_VISIT_MARK)) return link;
+  const marked = [`${first} ${AD_VISIT_MARK}`.trimStart(), ...rest].join("\n");
+  return `https://wa.me${url.pathname}?text=${encodeURIComponent(marked)}`;
+}
+
 // Mensajes pre-armados para los botones de WhatsApp. Terminan pidiendo fecha y zona (los dos
 // datos que el negocio necesita para confirmar disponibilidad y traslado) para que el cliente
 // los complete en el mismo chat, sin pasar por un formulario antes.

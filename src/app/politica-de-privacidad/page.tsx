@@ -48,6 +48,11 @@ export default function PoliticaDePrivacidadPage() {
               esa visita terminó en una consulta (por ejemplo, que tocaste un botón de WhatsApp), sin tu nombre, tu
               teléfono ni el texto de tu mensaje. No usamos estos datos para mostrarte publicidad personalizada.
             </p>
+            <p className="mt-2">
+              Si llegaste desde un anuncio de Google, el mensaje de WhatsApp que arma el sitio lleva la marca «· G»
+              al final de la primera línea, para que sepamos que la consulta vino de un anuncio. Esto no usa cookies
+              ni guarda nada en tu navegador, y podés borrar la marca antes de enviar el mensaje.
+            </p>
           </section>
 
           <section>

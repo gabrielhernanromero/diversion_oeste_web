@@ -5,6 +5,7 @@ import { Footer } from "@/components/layout/footer";
 import { WhatsAppFloatButton } from "@/components/layout/whatsapp-float-button";
 import { GoogleAnalytics } from "@/components/layout/google-analytics";
 import { CookieConsent } from "@/components/layout/cookie-consent";
+import { AdVisitMark } from "@/components/layout/ad-visit-mark";
 import { JsonLd } from "@/components/seo/json-ld";
 import { BUSINESS, SITE_URL, organizationJsonLd } from "@/lib/seo";
 import "./globals.css";
@@ -91,6 +92,7 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
         <WhatsAppFloatButton />
         <CookieConsent />
         <GoogleAnalytics />
+        <AdVisitMark />
       </body>
     </html>
   );
